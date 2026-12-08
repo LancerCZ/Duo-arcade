@@ -1,0 +1,11 @@
+DUO ARCADE 2 / STATIC UPLOAD
+
+Upload the contents of this folder, including .nojekyll, to the publishing
+root selected in GitHub Pages Settings. Keep all paths and folders intact.
+Open the published HTTPS URL, create a room on one device, then share the QR,
+invite link or six-character code with the second device.
+
+There is no build or backend to set up. This site uses PeerJS Cloud for
+signaling. For local testing, serve these files with an HTTP server rather
+than opening index.html as a file. See the source project's README for
+browser coverage, limitations and game module instructions.

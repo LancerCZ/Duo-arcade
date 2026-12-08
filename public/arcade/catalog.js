@@ -1,0 +1,44 @@
+const entries = [
+  ['pong', 'Pong', 'Arcade', 'The original paddle showdown.', 'Drag anywhere on the court to move your paddle. Keep the ball in play and send it past your friend. First to 5 wins.', '#bb93ff', '#241a40'],
+  ['tic-tac-toe', 'Tic-Tac-Toe', 'Strategy', 'Three in a row. You know the drill.', 'Take turns placing a mark in an empty square. Line up three horizontally, vertically, or diagonally to win.', '#6be7bd', '#172f2c'],
+  ['four-in-a-row', 'Four in a Row', 'Strategy', 'Drop, block, and connect four.', 'Tap any column to drop your disc. The first player to link four of their color in any direction wins.', '#83aaff', '#1a2747'],
+  ['quick-tap', 'Quick Tap', 'Party', 'Fast fingers take the crown.', 'Wait for the pad to go green, then tap as fast as you can. Tapping early is a false start. First to 3 round wins takes the match.', '#ffd08a', '#3c2b20'],
+  ['archers', 'Archers', 'Arcade', 'Find the angle. Make it count.', 'Take turns setting your angle and power, then fire. Account for the wind and try to hit the other archer. First to 3 hits wins.', '#f59cbe', '#3b1f34'],
+  ['air-hockey', 'Air Hockey', 'Arcade', 'Slap the puck into the net.', 'Drag your mallet around your half of the rink. Hit the puck into the opposite goal. First to 5 wins.', '#68dcdc', '#153033'],
+  ['tank-duel', 'Tank Duel', 'Arcade', 'A tiny maze. Big tank energy.', 'Use the arrows to drive. Tap the arena to aim and fire, or use Fire to shoot straight ahead. Shots can bounce once. First to 5 hits wins.', '#c0e493', '#293526'],
+  ['battleship', 'Battleship', 'Strategy', 'Hide your fleet. Find theirs.', 'Place your three ships on your ocean and tap Ready. Then take turns targeting squares in the enemy ocean. Sink the entire enemy fleet to win.', '#8fbcff', '#1d2a42'],
+  ['dots-and-boxes', 'Dots and Boxes', 'Strategy', 'Close a square and claim it.', 'Connect two neighboring dots each turn. Close the last side of a box to claim it and take another turn. Most boxes wins.', '#d4a6fd', '#2c2143'],
+  ['memory-pairs', 'Memory Pairs', 'Party', 'Flip it, match it, remember it.', 'Flip two tiles each turn. A matching pair is yours and earns another turn. Most pairs wins.', '#f8a3ba', '#3d2439'],
+  ['draw-and-guess', 'Draw and Guess', 'Party', 'Doodle fast. Guess faster.', 'Take turns drawing a secret word while the other player guesses. There are four turns, 45 seconds each. A correct guess gives the guesser 2 points (3 in the first 20 seconds) and the drawer 1.', '#ffe190', '#382d23'],
+];
+
+export const games = entries.map(([id, name, category, description, how, hue, shade]) => ({ id, name, category, description, how, hue, shade }));
+export const byId = Object.fromEntries(games.map((game) => [game.id, game]));
+export const categories = ['All games', 'Arcade', 'Strategy', 'Party'];
+const loaded = new Map();
+export function loadGame(id) {
+  if (!Object.hasOwn(byId, id)) return Promise.reject(new Error('Unknown game'));
+  if (!loaded.has(id)) {
+    const url = new URL(`./games/${id}.js`, import.meta.url).href;
+    loaded.set(id, import(/* @vite-ignore */ url).then((module) => module.default).catch((error) => { loaded.delete(id); throw error; }));
+  }
+  return loaded.get(id);
+}
+
+const art = {
+  'pong': '<g fill="#5a3c91" opacity=".7"><path d="M58 21h80v2H59v53h79v2H58z"/><path d="M96 26h2v6h-2zm0 10h2v6h-2zm0 10h2v6h-2zm0 10h2v6h-2zm0 10h2v6h-2z"/></g><g fill="#7f4bec"><path d="M49 29h8v32h-8zM48 32h3v26h-3z"/></g><path fill="#c09cff" d="M46 27h8v31h-8z"/><path fill="#f1d8ff" d="M46 27h3v30h-3z"/><path fill="#467ac4" d="M139 42h9v32h-9z"/><path fill="#83bcff" d="M136 39h9v32h-9z"/><path fill="#c9edff" d="M136 39h3v31h-3z"/><path fill="#bb93ff" opacity=".38" d="M103 52h7v3h-7zm-9 4h5v2h-5z"/><path fill="#f1e9ff" d="M113 45h9v9h-9z"/>',
+  'tic-tac-toe': '<path stroke="#40816d" stroke-width="2" d="M83 17v66m24-66v66M61 39h68M61 62h68"/><path stroke="#74e4ba" stroke-width="4" d="m66 22 10 10m0-10L66 32M90 45l10 10m0-10L90 55m13 13-10 10m0-10 10 10"/><path fill="#60b6a1" d="M114 21h10v3h3v9h-3v3h-10v-3h-3v-9h3zm1 4v7h8v-7zM66 66h10v3h3v9h-3v3H66v-3h-3v-9h3zm1 4v7h8v-7z"/><path stroke="#b0ffda" stroke-width="4" d="m114 68 10 10m0-10-10 10"/><path d="M67 30l60 47" stroke="#98f5cd" stroke-width="1" stroke-dasharray="2 4" opacity=".2"/>',
+  'four-in-a-row': '<path fill="#293e89" d="M54 23h89v56h-5v6h-5v-6H66v6h-6v-6h-6z"/><path fill="#4c6fce" d="M49 19h90v59H49z"/><path fill="#7693ea" d="M49 19h90v4H49zm0 0h4v59h-4z"/><g fill="#172548">'+Array.from({length: 28}, (_,i) => `<circle cx="${59+i%7*11.7}" cy="${31+Math.floor(i/7)*11.6}" r="4.1"/>`).join('')+'</g><g fill="#8fe9ec"><circle cx="82.4" cy="54.2" r="4.2"/><circle cx="94.1" cy="65.8" r="4.2"/><circle cx="105.8" cy="54.2" r="4.2"/><circle cx="117.5" cy="42.6" r="4.2"/></g><g fill="#ffd382"><circle cx="70.7" cy="65.8" r="4.2"/><circle cx="82.4" cy="65.8" r="4.2"/><circle cx="105.8" cy="65.8" r="4.2"/><circle cx="94.1" cy="54.2" r="4.2"/><circle cx="105.8" cy="42.6" r="4.2"/></g>',
+  'quick-tap': '<path fill="#ce6e3d" d="M104 14h16l-18 24h17v7L86 89H74v-5l13-32H69v-6z"/><path fill="#ffb959" d="M97 12h21L99 38h19L78 88H66l15-39H62z"/><path fill="#ffe1a0" d="M97 12h21L99 38h19l-4 4H93l16-26H96zM62 49l35-37-2 5-26 30h16L69 85h-2l14-36z"/><path fill="#e99b5d" d="M123 22h9v2h-9zm-2 43h13v2h-13zM53 31h11v2H53zm1 33h11v2H54zM130 44h4v-4h2v4h4v2h-4v4h-2v-4h-4z"/>',
+  'archers': '<path fill="#ef9abc" d="M120 13h8v10h6v12h4v28h-4v11h-6v10h-8v-7h5V65h5V34h-5V22h-5z"/><path stroke="#a36089" stroke-width="2" fill="none" d="m122 18-26 31 26 31"/><path fill="#ffe2b4" d="M54 47h79v-6h5v4h6v4h6v3h-6v4h-6v4h-5v-7H54z"/><path fill="#e8a5be" d="M55 46h10v-6H55v3h-6v5h6zm0 7h10v6H55v-3h-6v-4h6z"/><path stroke="#a05b80" d="M60 30h31m-47 7h18m7 28h29m-47 8h32"/>',
+  'air-hockey': '<rect x="48" y="21" width="96" height="58" rx="13" fill="#1a4246" stroke="#427f83" stroke-width="2"/><path d="M95 22v56m-46-21h10v-14H49m94 14h-10v-14h10" fill="none" stroke="#56a6a3" stroke-width="2"/><circle cx="95" cy="50" r="13" fill="none" stroke="#56a6a3" stroke-width="2"/><circle cx="73" cy="55" r="12" fill="#65e6d7"/><circle cx="73" cy="53" r="6" fill="#d1fff1"/><circle cx="120" cy="38" r="11" fill="#9b94f1"/><circle cx="120" cy="36" r="5" fill="#ddd2ff"/><circle cx="104" cy="58" r="5" fill="#f2fdf4"/>',
+  'tank-duel': '<g fill="#84b16f"><path d="M57 28h25v11H57zM57 59h25v11H57z"/><path d="M52 34h7v31h-7zm28 0h8v31h-8z"/><path d="M61 33h19v33H61z"/></g><path fill="#c5eda0" d="M61 38h18v21H61zm7 7h23v7H68z"/><path fill="#59616c" d="M114 32h27v10h-27zm0 25h27v10h-27zm-3-20h34v25h-34z"/><path fill="#a8bed9" d="M121 40h17v18h-17zm-14 5h20v6h-20z"/><path fill="#f4cf85" d="M97 46h5v5h-5z"/>',
+  battleship: '<path d="M57 27h80m-80 13h80m-80 13h80m-80 13h80m-80 13h80M64 24v58m13-58v58m13-58v58m13-58v58m13-58v58m13-58v58" stroke="#3e5d86" stroke-width="1"/><path fill="#5a8dcc" d="M55 49h75v10h-9v8H65v-7H55z"/><path fill="#a4cfff" d="M55 47h75v8H55zm15-9h42v11H70zm12-11h16v13H82z"/><path fill="#d4ebff" d="M76 41h7v5h-7zm12 0h7v5h-7zm12 0h7v5h-7z"/><path d="m123 29 13 13m0-13-13 13" stroke="#f59cb5" stroke-width="3"/>',
+  'dots-and-boxes': '<g fill="#9f6bc1" opacity=".35"><rect x="72" y="27" width="23" height="23"/><rect x="96" y="50" width="23" height="23"/></g><path fill="none" stroke="#d19ded" stroke-width="3" d="M72 27h47v23H72zm0 23v23h47V50m-24-23v46"/><path fill="#f1c7ff" d="M69 24h6v6h-6zm23 0h6v6h-6zm24 0h6v6h-6zM69 47h6v6h-6zm23 0h6v6h-6zm24 0h6v6h-6zM69 70h6v6h-6zm23 0h6v6h-6zm24 0h6v6h-6z"/>',
+  'memory-pairs': '<g transform="rotate(-12 81 50)"><rect x="61" y="22" width="38" height="58" rx="4" fill="#9d618f"/><rect x="64" y="25" width="31" height="50" rx="3" fill="#ebacd1"/><path d="M74 45h6v3h3v-3h6v9h-3v3h-3v3h-3v-3h-3v-3h-3z" fill="#863f6d"/></g><g transform="rotate(12 109 49)"><rect x="91" y="20" width="38" height="58" rx="4" fill="#ad6898"/><rect x="94" y="23" width="31" height="50" rx="3" fill="#ffbdd7"/><path d="M103 43h6v3h3v-3h6v9h-3v3h-3v3h-3v-3h-3v-3h-3z" fill="#a04678"/></g>',
+  'draw-and-guess': '<path fill="#ab8057" d="M59 27h61v49H59z"/><path fill="#f1d7a5" d="M57 23h61v49H57z"/><path d="m66 58 11-17 8 8 8-12 13 19" fill="none" stroke="#b77d77" stroke-width="2"/><path fill="#e29a67" d="m104 49 28-29 9 9-29 29-13 5z"/><path fill="#ffe4a2" d="m106 48 27-27 4 4-28 28z"/><path fill="#fcaeb0" d="m132 20 7-7 9 9-7 7z"/><path fill="#47324b" d="m103 55 5 5-9 3z"/>',
+};
+
+export function illustration(id) {
+  return `<svg aria-hidden="true" class="game-art" viewBox="0 0 192 100" shape-rendering="crispEdges"><g opacity=".52" fill="currentColor"><path d="M28 29h2v4h4v2h-4v4h-2v-4h-4v-2h4zM156 57h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/><path opacity=".62" d="M34 68h3v3h-3zm128-43h3v3h-3zM46 17h2v2h-2zm101 63h3v3h-3z"/></g>${art[id] || ''}</svg>`;
+}
