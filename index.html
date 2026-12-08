@@ -1,442 +1,1037 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>Duo Arcade 2 — Play Together, Anywhere</title>
-<meta name="description" content="Duo Arcade 2 — premium two-player arcade hub. Connect via QR, link or room code and play 11 real multiplayer games.">
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#141210;--bg2:#1D1A17;--card:#24201C;--card2:#2C2721;--line:#3A332B;--ink:#FFF7ED;--mut:#B8AFA3;--acc:#FF5A3C;--acc2:#FFB020;--teal:#2DD4BF;--green:#4ADE80;--red:#F87171}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow-x:hidden}
-.font-disp{font-family:"Space Grotesk",sans-serif}
-::-webkit-scrollbar{width:0;height:0}
-.no-scroll{overflow:hidden!important}
-.safe-b{padding-bottom:env(safe-area-inset-bottom)}
-.safe-t{padding-top:env(safe-area-inset-top)}
-.btn{font-weight:700;border-radius:14px;transition:.15s;cursor:pointer;border:0}
-.btn:active{transform:scale(.96)}
-.btn-p{background:var(--acc);color:#fff;box-shadow:0 6px 20px rgba(255,90,60,.35)}
-.btn-s{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px}
-.chip{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
-.navbtn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--mut);padding:8px 4px;border-radius:14px;cursor:pointer;flex:1}
-.navbtn.on{color:#fff;background:var(--card2)}
-.navbtn.on .ni{background:var(--acc);color:#fff}
-.ni{width:36px;height:28px;border-radius:10px;display:grid;place-items:center;font-size:16px}
-.game-card{transition:.2s;cursor:pointer}
-.game-card:active{transform:scale(.97)}
-@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-140px) scale(1.3);opacity:0}}
-@keyframes confetti{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
-@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
-.anim-pop{animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
-.anim-up{animation:slideUp .3s ease both}
-.reaction-float{position:fixed;bottom:120px;font-size:34px;pointer-events:none;z-index:90;animation:floatUp 1.6s ease-out forwards}
-.confetti-p{position:fixed;top:0;width:10px;height:14px;z-index:100;pointer-events:none;animation:confetti 2.4s linear forwards;border-radius:3px}
-.pulse-dot{animation:pulseDot 1.2s infinite}
-input,select,textarea{outline:none}
-input:focus,select:focus{border-color:var(--acc)!important}
-canvas{touch-action:none}
-.ttt-cell,.fib-cell{transition:.15s}
-.ttt-cell:active,.fib-cell:active{transform:scale(.94)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-.light{--bg:#FFF7ED;--bg2:#FFEDD5;--card:#FFFFFF;--card2:#FFF1E0;--line:#E7D9C8;--ink:#1C1917;--mut:#78716C}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="Duo Arcade 2 — a private, peer-to-peer arcade for two players.">
+  <title>Duo Arcade 2</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #10110f;
+      --surface: #181a17;
+      --surface-2: #20231f;
+      --surface-3: #292d27;
+      --text: #f4f5ef;
+      --muted: #a2a89b;
+      --line: #32372f;
+      --accent: #d7ff5f;
+      --accent-ink: #151a09;
+      --coral: #ff765f;
+      --gold: #ffc857;
+      --danger: #ff6464;
+      --success: #82dda2;
+      --shadow: 0 18px 50px rgba(0,0,0,.28);
+      --radius: 22px;
+    }
+    html[data-theme="light"] {
+      --bg: #f3f4ed;
+      --surface: #ffffff;
+      --surface-2: #e9ebe2;
+      --surface-3: #dfe3d7;
+      --text: #191c17;
+      --muted: #666d60;
+      --line: #d6dacd;
+      --accent: #699d00;
+      --accent-ink: #ffffff;
+      --shadow: 0 18px 45px rgba(40,48,28,.09);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 2px;
+    }
+    [hidden] { display: none !important; }
+    .safe-top { padding-top: max(16px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+    .shell { width: min(100%, 1120px); margin: 0 auto; }
+    .surface { background: var(--surface); border: 1px solid var(--line); }
+    .muted { color: var(--muted); }
+    .accent { color: var(--accent); }
+    .display { font-weight: 850; letter-spacing: -.045em; }
+    .eyebrow { font-size: 11px; line-height: 1; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .btn {
+      min-height: 46px;
+      border-radius: 14px;
+      padding: 0 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 750;
+      font-size: 14px;
+      transition: transform .15s ease, background .15s ease, opacity .15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .43; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .btn-danger { color: var(--danger); }
+    .icon-btn {
+      width: 44px; height: 44px; padding: 0;
+      border-radius: 14px;
+      display: inline-grid; place-items: center;
+      background: var(--surface-2); border: 1px solid var(--line);
+      color: var(--text); cursor: pointer;
+    }
+    .field {
+      width: 100%; min-height: 48px; border-radius: 14px;
+      background: var(--surface-2); border: 1px solid var(--line);
+      color: var(--text); padding: 0 14px; font-size: 16px;
+    }
+    textarea.field { padding-top: 12px; resize: none; }
+    .card { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+    .nav-item {
+      color: var(--muted); border: 0; background: transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 750; min-width: 54px; min-height: 50px;
+      justify-content: center; cursor: pointer; border-radius: 14px;
+    }
+    .nav-item.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+    .avatar {
+      display: grid; place-items: center; flex: none;
+      border-radius: 30%; font-weight: 900; position: relative;
+      border: 2px solid rgba(255,255,255,.15);
+    }
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--muted);
+      box-shadow: 0 0 0 3px var(--surface);
+    }
+    .status-dot.online { background: var(--success); }
+    .status-dot.busy { background: var(--gold); }
+    .status-dot.offline { background: var(--danger); }
+    .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .45; transform: scale(.86); } }
+    .view { animation: enter .25s ease both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(7px); } }
+    .toast { animation: toastIn .25s ease both; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+    .modal-backdrop { background: rgba(5,7,4,.7); backdrop-filter: blur(8px); }
+    .sheet { animation: sheetIn .25s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } }
+    .game-card { transition: transform .18s ease, border-color .18s ease; }
+    .game-card:active { transform: scale(.985); }
+    .game-art { position: relative; overflow: hidden; }
+    .game-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 45%, rgba(255,255,255,.12)); }
+    .message-in { animation: messageIn .2s ease both; }
+    @keyframes messageIn { from { opacity: 0; transform: translateY(5px); } }
+    .reaction-float { position: fixed; z-index: 80; pointer-events: none; animation: floatUp 1.8s ease-out forwards; font-size: 34px; }
+    @keyframes floatUp { to { transform: translateY(-180px) rotate(18deg) scale(1.3); opacity: 0; } }
+    .skeleton { background: linear-gradient(100deg, var(--surface-2) 30%, var(--surface-3) 50%, var(--surface-2) 70%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { to { background-position-x: -200%; } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
+    .chat-panel { height: min(72dvh, 650px); }
+    .qr-wrap canvas, .qr-wrap img { width: 100% !important; height: auto !important; border-radius: 12px; }
+    @media (min-width: 768px) {
+      .desktop-nav { width: 88px; position: fixed; inset: 0 auto 0 0; border-right: 1px solid var(--line); }
+      .desktop-content { margin-left: 88px; }
+      .bottom-nav { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
-<body class="no-scroll">
+<body>
+  <div id="app">
+    <aside class="desktop-nav hidden md:flex flex-col items-center py-6 safe-top safe-bottom bg-[var(--surface)] z-40">
+      <button class="brand-mark mb-8" data-nav="home" aria-label="Duo Arcade home">
+        <span class="grid place-items-center w-11 h-11 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] font-black text-xl">D2</span>
+      </button>
+      <div id="desktopNav" class="flex flex-col gap-3"></div>
+      <button class="icon-btn mt-auto" id="desktopSettings" aria-label="Settings">⚙️</button>
+    </aside>
 
-<!-- TOP BAR -->
-<header class="safe-t sticky top-0 z-40 border-b" style="background:rgba(20,18,16,.92);backdrop-filter:blur(12px);border-color:var(--line)">
-  <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-2xl grid place-items-center font-disp font-bold text-lg text-white" style="background:var(--acc)">D2</div>
-      <div>
-        <div class="font-disp font-bold leading-none text-[17px]">DUO ARCADE <span style="color:var(--acc)">2</span></div>
-        <div class="text-[10px] font-bold tracking-[.18em]" style="color:var(--mut)">PLAY TOGETHER</div>
-      </div>
+    <div class="desktop-content">
+      <header class="safe-top px-4 md:px-8 pb-3 flex items-center justify-between shell">
+        <button data-nav="home" class="text-left">
+          <div class="eyebrow accent">Private arcade club</div>
+          <div class="display text-xl mt-1">DUO ARCADE <span class="accent">2</span></div>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="headerChat" class="icon-btn relative" aria-label="Open chat">
+            <span>💬</span><span id="chatBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[var(--coral)] text-white text-[10px] grid place-items-center font-bold">0</span>
+          </button>
+          <button id="headerProfile" class="avatar w-11 h-11" aria-label="Edit profile"></button>
+        </div>
+      </header>
+
+      <main id="main" class="shell px-4 md:px-8 pb-28 md:pb-10"></main>
     </div>
-    <div class="flex-1"></div>
-    <button id="connPill" onclick="openConnect()" class="flex items-center gap-2 px-3 py-2 rounded-full text-xs font-bold border" style="background:var(--card);border-color:var(--line)">
-      <span id="connDot" class="w-2.5 h-2.5 rounded-full" style="background:#F87171"></span>
-      <span id="connTxt">Offline</span>
-    </button>
-    <button onclick="toggleMute()" id="muteBtn" class="w-10 h-10 rounded-full grid place-items-center border text-lg" style="background:var(--card);border-color:var(--line)">🔊</button>
+
+    <nav class="bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--surface)] border-t border-[var(--line)] safe-bottom">
+      <div id="mobileNav" class="flex justify-around px-2 pt-1"></div>
+    </nav>
   </div>
-</header>
 
-<main class="max-w-3xl mx-auto px-4 pb-32 pt-4" style="min-height:calc(100vh - 70px)">
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="fixed z-[100] left-1/2 -translate-x-1/2 bottom-24 md:bottom-6 w-[min(92%,440px)] flex flex-col gap-2 pointer-events-none"></div>
+  <div id="reactionRoot"></div>
 
-  <!-- HOME -->
-  <section id="view-home">
-    <!-- Hero / Lobby -->
-    <div class="card p-5 relative overflow-hidden" style="background:linear-gradient(135deg,#2C2721,#1D1A17)">
-      <div class="absolute -right-6 -top-6 w-32 h-32 rounded-full opacity-20" style="background:var(--acc2)"></div>
-      <div class="absolute right-16 bottom-0 w-16 h-16 rounded-full opacity-10" style="background:var(--teal)"></div>
-      <div class="relative">
-        <div class="flex items-center gap-2 mb-1"><span class="chip" style="background:var(--acc);color:#fff">● LIVE LOBBY</span><span class="chip" style="background:var(--card2);color:var(--mut)">2 PLAYERS MAX</span></div>
-        <h1 class="font-disp font-bold text-3xl leading-tight mt-2">Your arcade<br>for two.</h1>
-        <p class="text-sm mt-1" style="color:var(--mut)">Create a room, share the code, and play 11 real multiplayer games — no accounts, no servers.</p>
+  <script>
+  (() => {
+    'use strict';
 
-        <!-- Players row -->
-        <div class="grid grid-cols-2 gap-3 mt-5">
-          <div class="rounded-2xl p-3 border" style="background:var(--bg);border-color:var(--line)">
-            <div class="flex items-center gap-2.5">
-              <div id="meAvatar" class="w-12 h-12 rounded-2xl grid place-items-center text-2xl shrink-0" style="background:#FF5A3C33;border:2px solid var(--acc)">🦊</div>
-              <div class="min-w-0">
-                <div id="meName" class="font-bold text-sm truncate">You</div>
-                <div class="text-[11px]" style="color:var(--mut)">Host · This device</div>
-              </div>
-            </div>
-            <button onclick="openProfile()" class="btn btn-s w-full mt-3 py-2 text-xs">✏️ Edit profile</button>
+    // ---------- Utilities ----------
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const now = () => Date.now();
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safeText = (value, max = 500) => String(value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max);
+    const formatDuration = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    const debounce = (fn, delay = 200) => { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); }; };
+    const appVersion = '2.0.0-stage1';
+
+    // ---------- Local persistence ----------
+    const storage = {
+      prefix: 'duoArcade2.',
+      get(key, fallback) {
+        try { const value = localStorage.getItem(this.prefix + key); return value === null ? fallback : JSON.parse(value); } catch { return fallback; }
+      },
+      set(key, value) { try { localStorage.setItem(this.prefix + key, JSON.stringify(value)); return true; } catch { return false; } },
+      remove(key) { try { localStorage.removeItem(this.prefix + key); } catch {} }
+    };
+    const sessionStore = {
+      key: 'duoArcade2.roomSession',
+      get() { try { return JSON.parse(sessionStorage.getItem(this.key)); } catch { return null; } },
+      set(value) { try { sessionStorage.setItem(this.key, JSON.stringify({ ...value, savedAt: now() })); } catch {} },
+      clear() { try { sessionStorage.removeItem(this.key); } catch {} }
+    };
+
+    const defaultProfile = {
+      id: uid(), nickname: 'Player', avatar: '🦊', color: '#d7ff5f', accent: '#ff765f', emoji: '⚡'
+    };
+    const state = {
+      route: 'home', profile: { ...defaultProfile, ...storage.get('profile', {}) },
+      settings: { theme: 'dark', sound: true, volume: .7, vibration: true, reducedMotion: false, chatNotifications: true, ...storage.get('settings', {}) },
+      stats: { played: 0, won: 0, lost: 0, draws: 0, streak: 0, bestStreak: 0, byGame: {}, ...storage.get('stats', {}) },
+      history: storage.get('history', []), achievements: storage.get('achievements', []),
+      favorites: storage.get('favorites', []), connection: 'offline', roomCode: '', role: null,
+      peer: null, conn: null, remoteProfile: null, messages: [], unread: 0, typing: false,
+      heartbeatTimer: null, reconnectTimer: null, reconnectAttempts: 0, lastPong: 0, lastRemoteSequence: 0,
+      outgoing: new Map(), seen: new Set(), sequence: 0, manualClose: false,
+      gameInvite: null, activeGame: null, chatOpen: false, session: { me: 0, opponent: 0, draws: 0 },
+      audioContext: null
+    };
+
+    // ---------- Game catalog & shared API ----------
+    const games = [
+      { id: 'pong', title: 'Neon Pong', icon: '🏓', category: 'Classic arcade', description: 'Curve, smash and outsmart your rival.', players: '2', time: '3–5 min', level: 2, colors: ['#d7ff5f','#385c35'] },
+      { id: 'tic-tac-toe', title: 'Tic Tac Toe', icon: '⭕', category: 'Strategy', description: 'A tiny board. A serious rivalry.', players: '2', time: '1–2 min', level: 1, colors: ['#ffca58','#745521'] },
+      { id: 'four-in-row', title: 'Four in a Row', icon: '🔴', category: 'Strategy', description: 'Drop, block and connect four.', players: '2', time: '3–6 min', level: 2, colors: ['#ff765f','#75342d'] },
+      { id: 'quick-tap', title: 'Quick Tap', icon: '⚡', category: 'Reaction', description: 'Wait for green. Then be lightning.', players: '2', time: '2 min', level: 1, colors: ['#f4f5ef','#495043'] },
+      { id: 'archers', title: 'Pocket Archers', icon: '🏹', category: 'Competitive', description: 'Read the wind and take your shot.', players: '2', time: '4–7 min', level: 3, colors: ['#e7ae72','#64452e'] },
+      { id: 'air-hockey', title: 'Air Hockey', icon: '🥅', category: 'Classic arcade', description: 'Fast hands. Frictionless chaos.', players: '2', time: '3–5 min', level: 2, colors: ['#7bd8e8','#275363'] },
+      { id: 'tank-duel', title: 'Tank Duel', icon: '💥', category: 'Competitive', description: 'Angle, power and a little destruction.', players: '2', time: '5–8 min', level: 3, colors: ['#a8bb7a','#414c2d'] },
+      { id: 'battleship', title: 'Battleship', icon: '🚢', category: 'Strategy', description: 'Hide your fleet. Hunt theirs.', players: '2', time: '8–12 min', level: 2, colors: ['#7196c9','#2c415e'] },
+      { id: 'dots-boxes', title: 'Dots & Boxes', icon: '✏️', category: 'Puzzle', description: 'One line can change everything.', players: '2', time: '4–8 min', level: 1, colors: ['#d7a4e8','#583a68'] },
+      { id: 'memory', title: 'Memory Pairs', icon: '🃏', category: 'Casual', description: 'Two minds. One shared deck.', players: '2', time: '3–5 min', level: 1, colors: ['#f29bab','#6d3548'] },
+      { id: 'draw-guess', title: 'Draw & Guess', icon: '🎨', category: 'Casual', description: 'Sketch badly. Guess brilliantly.', players: '2', time: '5–10 min', level: 1, colors: ['#83d6ad','#285640'] }
+    ];
+    const categories = ['All', ...new Set(games.map(g => g.category))];
+    let activeGameModule = null;
+    const gameManager = {
+      register(module) {
+        if (!module || !module.id || typeof module.init !== 'function') throw new Error('Invalid game module');
+        this.modules[module.id] = module;
+      },
+      modules: {},
+      async load(id, context) {
+        const module = this.modules[id];
+        if (!module) throw new Error('This game arrives in a later development stage.');
+        await module.init({ ...context, manager: this, network: connection });
+        activeGameModule = module;
+        return module;
+      },
+      unload() { if (activeGameModule) activeGameModule.destroy(); activeGameModule = null; }
+    };
+
+    // ---------- Protocol & connection ----------
+    const protocol = {
+      version: 1,
+      create(type, payload = {}, important = false) {
+        const message = { v: 1, id: uid(), seq: ++state.sequence, type: safeText(type, 40), payload, sentAt: now() };
+        if (important) state.outgoing.set(message.id, { message, attempts: 0, timer: null });
+        return message;
+      },
+      valid(message) {
+        if (!message || message.v !== 1 || typeof message.id !== 'string' || message.id.length > 80) return false;
+        if (!Number.isSafeInteger(message.seq) || message.seq < 0 || typeof message.type !== 'string') return false;
+        if (!message.payload || typeof message.payload !== 'object' || Array.isArray(message.payload)) return false;
+        try { if (JSON.stringify(message).length > 900000) return false; } catch { return false; }
+        return true;
+      },
+      sanitize(message) {
+        const allowed = ['hello','profile','chat','typing','reaction','ack','ping','pong','sync-request','sync-state','game-invite','game-response','game-ready','game-action','game-state','rematch','leave'];
+        if (!allowed.includes(message.type)) return null;
+        return message;
+      }
+    };
+
+    const connection = {
+      peerIdFor(code) { return `duo-arcade-2-${code.toLowerCase()}-host`; },
+      normalizeCode(code) { return safeText(code, 12).toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 6); },
+      makeCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const bytes = new Uint8Array(6); crypto.getRandomValues(bytes);
+        return [...bytes].map(n => chars[n % chars.length]).join('');
+      },
+      setStatus(status, detail = '') {
+        state.connection = status;
+        const statusEl = $('#connectionStatus');
+        if (statusEl) {
+          const labels = {
+            offline: ['Not connected', 'muted'], creating: ['Creating room…', 'busy'], waiting: ['Waiting for opponent', 'busy'],
+            connecting: ['Connecting…', 'busy'], connected: ['Connected', 'online'], interrupted: ['Opponent interrupted', 'busy'],
+            reconnecting: ['Reconnecting…', 'busy'], failed: ['Connection failed', 'offline'], left: ['Opponent left', 'offline']
+          };
+          const [label, dot] = labels[status] || [detail || status, 'muted'];
+          statusEl.innerHTML = `<span class="status-dot ${dot} ${['creating','waiting','connecting','reconnecting'].includes(status) ? 'pulse' : ''}"></span><span>${escapeText(detail || label)}</span>`;
+        }
+        this.updateRoomUI();
+      },
+      async createRoom() {
+        if (state.peer || state.connection === 'creating') return;
+        this.cleanup(false);
+        state.manualClose = false; state.role = 'host'; state.roomCode = this.makeCode();
+        sessionStore.set({ role: 'host', roomCode: state.roomCode });
+        this.setStatus('creating'); render();
+        try {
+          await this.initPeer(this.peerIdFor(state.roomCode));
+          this.setStatus('waiting');
+          history.replaceState(null, '', `${location.pathname}${location.search}#room=${state.roomCode}`);
+          render(); toast('Room created. Invite your player two!'); sound('connect');
+        } catch (error) {
+          this.cleanup(true); state.role = null; state.roomCode = ''; sessionStore.clear();
+          this.setStatus('failed', 'Could not create room'); render(); toast(this.errorMessage(error));
+        }
+      },
+      async joinRoom(rawCode) {
+        const code = this.normalizeCode(rawCode);
+        if (code.length !== 6) return toast('Enter the 6-character room code.');
+        if (state.peer || state.connection === 'connecting') return;
+        this.cleanup(false); state.manualClose = false; state.role = 'guest'; state.roomCode = code;
+        sessionStore.set({ role: 'guest', roomCode: code });
+        this.setStatus('connecting');
+        try {
+          await this.initPeer(`duo-arcade-2-${code.toLowerCase()}-guest-${uid().slice(0,8)}`);
+          const conn = state.peer.connect(this.peerIdFor(code), { reliable: true, serialization: 'json', metadata: { app: 'duo-arcade-2', version: 1 } });
+          this.attach(conn);
+          state.connectTimeout = setTimeout(() => {
+            if (state.connection !== 'connected') {
+              this.setStatus('reconnecting', 'Host is taking longer than expected');
+              this.scheduleReconnect();
+            }
+          }, 15000);
+        } catch (error) {
+          this.cleanup(true); this.setStatus('failed', 'Could not join room'); render(); toast(this.errorMessage(error));
+        }
+      },
+      initPeer(id) {
+        return new Promise((resolve, reject) => {
+          if (typeof Peer === 'undefined') return reject(new Error('PeerJS did not load. Check your connection and reload.'));
+          const peer = new Peer(id, { debug: 1 });
+          state.peer = peer;
+          let settled = false;
+          const fail = error => { if (!settled) { settled = true; reject(error); } };
+          peer.on('open', () => { settled = true; resolve(); });
+          peer.on('connection', conn => {
+            if (state.role !== 'host' || state.conn?.open || conn.metadata?.app !== 'duo-arcade-2') { conn.close(); return; }
+            this.attach(conn);
+          });
+          peer.on('disconnected', () => {
+            if (state.manualClose) return;
+            if (!state.conn?.open) this.setStatus('reconnecting', 'Reconnecting to signaling…');
+            try { peer.reconnect(); } catch {}
+          });
+          peer.on('error', error => {
+            if (!settled) fail(error);
+            if (error.type === 'peer-unavailable') {
+              if (state.role === 'guest' && state.roomCode && !state.manualClose && !state.conn?.open) {
+                clearTimeout(state.connectTimeout);
+                this.setStatus('reconnecting', 'Host unavailable · retrying');
+                this.scheduleReconnect();
+              } else { this.setStatus('failed', 'Room not found'); toast('That room is not available.'); }
+            }
+            else if (error.type === 'network' || error.type === 'server-error' || error.type === 'socket-error') {
+              this.setStatus('reconnecting', 'Network interruption'); this.scheduleReconnect();
+            } else if (error.type !== 'peer-unavailable') toast(this.errorMessage(error));
+          });
+        });
+      },
+      attach(conn) {
+        if (state.conn && state.conn !== conn) { try { state.conn.close(); } catch {} }
+        state.conn = conn; this.setStatus('connecting');
+        conn.on('open', () => {
+          if (state.conn !== conn) return;
+          clearTimeout(state.connectTimeout); state.reconnectAttempts = 0; state.lastPong = now(); state.lastRemoteSequence = 0;
+          this.send('hello', { profile: publicProfile(), role: state.role, roomCode: state.roomCode }, true);
+          this.setStatus('connected'); this.startHeartbeat(); sound('joined'); notify('Player connected', 'Your duo is ready.');
+          render();
+        });
+        conn.on('data', data => { if (state.conn === conn) this.receive(data); });
+        conn.on('close', () => { if (state.conn === conn) this.handleDisconnect(); });
+        conn.on('error', () => { if (state.conn === conn) this.handleDisconnect(); });
+      },
+      publicSend(message) {
+        if (!state.conn?.open) return false;
+        try { state.conn.send(message); return true; } catch { return false; }
+      },
+      send(type, payload = {}, important = false) {
+        const message = protocol.create(type, payload, important);
+        if (!this.publicSend(message)) { if (important) state.outgoing.delete(message.id); return false; }
+        if (important) this.trackAck(message);
+        return true;
+      },
+      trackAck(message) {
+        const item = state.outgoing.get(message.id); if (!item) return;
+        clearTimeout(item.timer);
+        item.timer = setTimeout(() => {
+          if (!state.outgoing.has(message.id)) return;
+          if (++item.attempts >= 3 || !this.publicSend(message)) { state.outgoing.delete(message.id); return; }
+          this.trackAck(message);
+        }, 2200);
+      },
+      receive(raw) {
+        if (raw instanceof ArrayBuffer || typeof raw === 'string' || !protocol.valid(raw)) return;
+        const message = protocol.sanitize(raw); if (!message) return;
+        if (state.seen.has(message.id)) return;
+        state.seen.add(message.id); if (state.seen.size > 500) state.seen.delete(state.seen.values().next().value);
+        if (message.seq <= state.lastRemoteSequence) return;
+        state.lastRemoteSequence = message.seq;
+        if (message.type === 'ack') {
+          const item = state.outgoing.get(message.payload.id);
+          if (item) { clearTimeout(item.timer); state.outgoing.delete(message.payload.id); }
+          return;
+        }
+        if (['hello','profile','chat','reaction','game-invite','game-response','game-ready','game-action','game-state','rematch'].includes(message.type)) {
+          this.publicSend(protocol.create('ack', { id: message.id }));
+        }
+        switch (message.type) {
+          case 'hello':
+          case 'profile':
+            state.remoteProfile = validateProfile(message.payload.profile);
+            if (message.type === 'hello') this.send('profile', { profile: publicProfile() });
+            render(); break;
+          case 'chat': receiveChat(message.payload); break;
+          case 'typing': state.typing = message.payload.active === true; updateTyping(); break;
+          case 'reaction': showReaction(safeText(message.payload.emoji, 8)); sound('reaction'); break;
+          case 'ping': this.publicSend(protocol.create('pong', { at: message.payload.at })); break;
+          case 'pong': state.lastPong = now(); break;
+          case 'sync-request':
+            this.send('sync-state', { profile: publicProfile(), activeGame: state.activeGame, session: state.session, gameState: activeGameModule?.getState?.() || null }); break;
+          case 'sync-state':
+            if (message.payload.profile) state.remoteProfile = validateProfile(message.payload.profile);
+            if (message.payload.session) state.session = validateSession(message.payload.session);
+            if (state.activeGame && message.payload.gameState) activeGameModule?.restoreState?.(message.payload.gameState);
+            render(); break;
+          case 'game-invite': receiveInvite(message.payload); break;
+          case 'game-response': receiveGameResponse(message.payload); break;
+          case 'game-ready': receiveReady(message.payload); break;
+          case 'game-action':
+          case 'game-state': activeGameModule?.receiveMessage?.(message); break;
+          case 'rematch': receiveRematch(); break;
+          case 'leave': this.handleOpponentLeft(); break;
+        }
+      },
+      startHeartbeat() {
+        clearInterval(state.heartbeatTimer); state.lastPong = now();
+        state.heartbeatTimer = setInterval(() => {
+          if (!state.conn?.open) return;
+          this.send('ping', { at: now() });
+          if (now() - state.lastPong > 18000 && state.connection === 'connected') {
+            this.setStatus('interrupted', 'Connection interrupted'); sound('disconnect');
+          }
+          if (now() - state.lastPong > 35000) this.handleDisconnect();
+        }, 5000);
+      },
+      handleDisconnect() {
+        clearInterval(state.heartbeatTimer); clearTimeout(state.connectTimeout);
+        if (state.manualClose) return;
+        if (state.connection === 'left' || state.connection === 'failed') return;
+        state.remoteProfile = state.remoteProfile || null;
+        this.setStatus('interrupted', 'Opponent temporarily disconnected');
+        this.scheduleReconnect(); render();
+      },
+      scheduleReconnect() {
+        if (state.manualClose || state.reconnectTimer || state.role !== 'guest') return;
+        if (state.reconnectAttempts >= 10) {
+          this.setStatus('failed', 'Host unavailable');
+          toast('Could not restore the room. The host may have left; you can retry or leave.');
+          render(); return;
+        }
+        const delay = Math.min(30000, 1000 * Math.pow(2, state.reconnectAttempts++));
+        state.reconnectTimer = setTimeout(async () => {
+          state.reconnectTimer = null;
+          if (state.manualClose || state.conn?.open) return;
+          this.setStatus('reconnecting', `Reconnecting · attempt ${state.reconnectAttempts}`);
+          try {
+            if (!state.peer || state.peer.destroyed) await this.initPeer(`duo-arcade-2-${state.roomCode.toLowerCase()}-guest-${uid().slice(0,8)}`);
+            if (state.peer.disconnected) state.peer.reconnect();
+            try { state.conn?.close(); } catch {}
+            const conn = state.peer.connect(this.peerIdFor(state.roomCode), { reliable: true, serialization: 'json', metadata: { app: 'duo-arcade-2', version: 1 } });
+            this.attach(conn);
+          } catch { this.scheduleReconnect(); }
+        }, delay);
+      },
+      manualReconnect() {
+        if (!state.roomCode) return;
+        state.reconnectAttempts = 0; clearTimeout(state.reconnectTimer); state.reconnectTimer = null;
+        if (state.role === 'guest') {
+          const old = state.conn; state.conn = null; try { old?.close(); } catch {} this.scheduleReconnect();
+        } else if (state.conn?.open) {
+          this.setStatus('connected'); render();
+        } else {
+          this.setStatus('reconnecting', 'Reopening room…'); render();
+          const reopen = state.peer && !state.peer.destroyed ? Promise.resolve() : this.initPeer(this.peerIdFor(state.roomCode));
+          reopen.then(() => {
+            if (state.peer.disconnected) state.peer.reconnect();
+            this.setStatus('waiting'); render();
+          }).catch(error => { this.setStatus('failed', 'Could not reopen room'); render(); toast(this.errorMessage(error)); });
+        }
+      },
+      handleOpponentLeft() {
+        clearInterval(state.heartbeatTimer); clearTimeout(state.reconnectTimer); state.reconnectTimer = null;
+        state.conn = null; state.remoteProfile = null; state.gameInvite = null; state.typing = false;
+        this.setStatus('left', 'Opponent left'); sound('disconnect'); toast('Your opponent left the room.'); render();
+      },
+      leave(notifyPeer = true) {
+        state.manualClose = true;
+        if (notifyPeer && state.conn?.open) this.send('leave', {});
+        this.cleanup(true); state.role = null; state.roomCode = ''; state.remoteProfile = null;
+        state.gameInvite = null; state.activeGame = null; state.session = { me: 0, opponent: 0, draws: 0 };
+        history.replaceState(null, '', `${location.pathname}${location.search}`);
+        this.setStatus('offline'); render();
+      },
+      cleanup(clearPeer) {
+        clearInterval(state.heartbeatTimer); clearTimeout(state.connectTimeout); clearTimeout(state.reconnectTimer);
+        state.heartbeatTimer = state.reconnectTimer = state.connectTimeout = null;
+        state.outgoing.forEach(item => clearTimeout(item.timer)); state.outgoing.clear(); state.seen.clear();
+        try { state.conn?.close(); } catch {} state.conn = null;
+        if (clearPeer) { try { state.peer?.destroy(); } catch {} state.peer = null; }
+        state.typing = false;
+      },
+      updateRoomUI() {
+        const code = $('#roomCodeLabel'); if (code) code.textContent = state.roomCode || '——';
+      },
+      errorMessage(error) {
+        const map = { 'peer-unavailable': 'Room not found. Check the code and try again.', 'network': 'Network unavailable. Check your connection.', 'server-error': 'The PeerJS signaling service is unavailable.', 'socket-error': 'Could not reach the signaling service.', 'browser-incompatible': 'This browser does not support WebRTC.' };
+        return map[error?.type] || error?.message || 'Connection failed. Please try again.';
+      }
+    };
+
+    function publicProfile() {
+      return { id: safeText(state.profile.id, 60), nickname: safeText(state.profile.nickname, 20), avatar: safeText(state.profile.avatar, 8), color: validColor(state.profile.color), accent: validColor(state.profile.accent), emoji: safeText(state.profile.emoji, 8) };
+    }
+    function validateProfile(profile) {
+      if (!profile || typeof profile !== 'object') return null;
+      return { id: safeText(profile.id, 60), nickname: safeText(profile.nickname, 20) || 'Player 2', avatar: safeText(profile.avatar, 8) || '🎮', color: validColor(profile.color), accent: validColor(profile.accent), emoji: safeText(profile.emoji, 8) };
+    }
+    function validColor(value) { return /^#[0-9a-f]{6}$/i.test(value) ? value : '#d7ff5f'; }
+    function validateSession(value) { return { me: clamp(Number(value?.me) || 0, 0, 9999), opponent: clamp(Number(value?.opponent) || 0, 0, 9999), draws: clamp(Number(value?.draws) || 0, 0, 9999) }; }
+
+    // ---------- Audio & feedback ----------
+    function initAudio() {
+      if (!state.audioContext) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) state.audioContext = new AudioCtx();
+      }
+      if (state.audioContext?.state === 'suspended') state.audioContext.resume().catch(() => {});
+    }
+    function sound(kind = 'tap') {
+      if (!state.settings.sound) return;
+      initAudio(); const ctx = state.audioContext; if (!ctx) return;
+      const patterns = { tap: [320,.035], connect: [440,.08], joined: [660,.12], chat: [520,.05], reaction: [740,.06], disconnect: [180,.12], success: [880,.16] };
+      const [frequency, duration] = patterns[kind] || patterns.tap;
+      const oscillator = ctx.createOscillator(); const gain = ctx.createGain();
+      oscillator.type = 'sine'; oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(state.settings.volume * .08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + duration);
+      oscillator.connect(gain); gain.connect(ctx.destination); oscillator.start(); oscillator.stop(ctx.currentTime + duration);
+    }
+    function vibrate(pattern = 15) { if (state.settings.vibration && navigator.vibrate) navigator.vibrate(pattern); }
+    function feedback(kind = 'tap') { sound(kind); vibrate(); }
+
+    // ---------- Notifications ----------
+    function toast(text, duration = 3200) {
+      const el = document.createElement('div');
+      el.className = 'toast surface rounded-2xl px-4 py-3 text-sm font-semibold shadow-lg';
+      el.style.boxShadow = 'var(--shadow)'; el.textContent = safeText(text, 240);
+      $('#toastRoot').append(el); setTimeout(() => el.remove(), duration);
+    }
+    function notify(title, body) {
+      if (!state.settings.chatNotifications || document.visibilityState === 'visible') return;
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification(safeText(title, 60), { body: safeText(body, 140), tag: 'duo-arcade-chat' }); } catch {}
+      }
+    }
+
+    // ---------- Chat ----------
+    function sendChat(text) {
+      const clean = safeText(text, 500).trim(); if (!clean || !state.conn?.open) return false;
+      const payload = { text: clean, at: now(), sender: state.profile.id };
+      if (!connection.send('chat', payload, true)) return false;
+      addChatMessage({ ...payload, own: true }); sound('chat'); return true;
+    }
+    function receiveChat(payload) {
+      const text = safeText(payload.text, 500).trim(); if (!text) return;
+      addChatMessage({ text, at: Number(payload.at) || now(), sender: 'remote', own: false });
+      if (!state.chatOpen) { state.unread++; updateChatBadge(); }
+      sound('chat'); notify(state.remoteProfile?.nickname || 'Player 2', text);
+    }
+    function addChatMessage(message) {
+      state.messages.push(message); if (state.messages.length > 150) state.messages.shift();
+      if (state.chatOpen) renderMessages();
+    }
+    function sendTyping(active) {
+      if (state.conn?.open) connection.send('typing', { active: active === true });
+    }
+    function sendReaction(emoji) {
+      const clean = safeText(emoji, 8); showReaction(clean); sound('reaction');
+      if (state.conn?.open) connection.send('reaction', { emoji: clean }, true);
+    }
+    function showReaction(emoji) {
+      if (!emoji || state.settings.reducedMotion) return;
+      const el = document.createElement('div'); el.className = 'reaction-float'; el.textContent = emoji;
+      el.style.left = `${20 + Math.random() * 70}%`; el.style.bottom = '100px';
+      $('#reactionRoot').append(el); setTimeout(() => el.remove(), 1900);
+    }
+    function updateTyping() {
+      const el = $('#typingIndicator'); if (!el) return;
+      el.textContent = state.typing ? `${state.remoteProfile?.nickname || 'Player 2'} is typing…` : '';
+    }
+    function updateChatBadge() {
+      const badge = $('#chatBadge'); if (!badge) return;
+      badge.textContent = state.unread > 99 ? '99+' : state.unread;
+      badge.classList.toggle('hidden', state.unread === 0);
+    }
+
+    // ---------- Game invitations ----------
+    function inviteToGame(id) {
+      const game = games.find(item => item.id === id); if (!game) return;
+      if (!state.conn?.open || !state.remoteProfile) return toast('Connect with player two first.');
+      if (state.gameInvite || state.activeGame) return toast('Finish the current invitation or match first.');
+      const invite = { id: uid(), gameId: id, title: game.title, icon: game.icon, from: state.profile.id };
+      state.gameInvite = { ...invite, outgoing: true, accepted: false, ready: false };
+      connection.send('game-invite', invite, true); feedback('connect'); showInvitePending();
+    }
+    function receiveInvite(payload) {
+      const game = games.find(g => g.id === payload.gameId); if (!game || state.activeGame) return;
+      state.gameInvite = { id: safeText(payload.id, 60), gameId: game.id, title: game.title, icon: game.icon, outgoing: false, accepted: false, ready: false };
+      sound('connect'); vibrate([30,40,30]); openInviteModal(game);
+    }
+    function respondInvite(accept) {
+      if (!state.gameInvite || state.gameInvite.outgoing) return;
+      connection.send('game-response', { id: state.gameInvite.id, accepted: accept === true }, true);
+      if (!accept) { state.gameInvite = null; closeModal(); toast('Invitation declined.'); return; }
+      state.gameInvite.accepted = true; openReadyModal();
+    }
+    function receiveGameResponse(payload) {
+      if (!state.gameInvite?.outgoing || payload.id !== state.gameInvite.id) return;
+      if (!payload.accepted) { state.gameInvite = null; closeModal(); toast('Player 2 declined the invitation.'); return; }
+      state.gameInvite.accepted = true; openReadyModal();
+    }
+    function setReady() {
+      if (!state.gameInvite?.accepted) return;
+      state.gameInvite.ready = true;
+      connection.send('game-ready', { id: state.gameInvite.id, gameId: state.gameInvite.gameId }, true);
+      updateReadyModal(); maybeStartGame();
+    }
+    function receiveReady(payload) {
+      if (!state.gameInvite || payload.id !== state.gameInvite.id) return;
+      state.gameInvite.remoteReady = true; updateReadyModal(); maybeStartGame();
+    }
+    function maybeStartGame() {
+      if (!state.gameInvite?.ready || !state.gameInvite?.remoteReady || state.gameInvite.started) return;
+      state.gameInvite.started = true;
+      const game = games.find(g => g.id === state.gameInvite.gameId);
+      closeModal(); toast(`${game.title} is ready for Stage 2 integration.`);
+      // Stage 2: gameManager.load(game.id, { role: state.role, ... }).then(module => module.start())
+      state.gameInvite = null;
+    }
+    function receiveRematch() { toast('Rematch requested.'); }
+
+    // ---------- Rendering ---------- (text from peers is always escaped or assigned with textContent)
+    const navItems = [
+      { id: 'home', label: 'Home', icon: '⌂' }, { id: 'games', label: 'Games', icon: '▦' },
+      { id: 'chat', label: 'Chat', icon: '💬' }, { id: 'stats', label: 'Stats', icon: '↗' }
+    ];
+    function renderNav() {
+      const html = navItems.map(item => `<button class="nav-item ${state.route === item.id ? 'active' : ''}" data-nav="${item.id}" aria-label="${item.label}"><span class="text-xl leading-none">${item.icon}</span><span>${item.label}</span></button>`).join('');
+      $('#mobileNav').innerHTML = html; $('#desktopNav').innerHTML = html;
+    }
+    function avatarHTML(profile, size = 'w-12 h-12', textSize = 'text-2xl') {
+      const p = profile || state.profile;
+      return `<div class="avatar ${size} ${textSize}" style="background:${validColor(p.color)};color:#171a13"><span>${escapeText(p.avatar || '🎮')}</span></div>`;
+    }
+    function renderHeader() { $('#headerProfile').innerHTML = avatarHTML(state.profile, 'w-11 h-11', 'text-xl'); $('#headerProfile').style.background = validColor(state.profile.color); updateChatBadge(); }
+    function connectionPill() {
+      const connected = state.connection === 'connected';
+      return `<button id="connectionStatus" class="btn !min-h-9 !px-3 !text-xs" data-action="connection-details"><span class="status-dot ${connected ? 'online' : ['failed','left'].includes(state.connection) ? 'offline' : 'busy'}"></span><span>${({offline:'Not connected',creating:'Creating room',waiting:'Waiting for opponent',connecting:'Connecting',connected:'Connected',interrupted:'Connection interrupted',reconnecting:'Reconnecting',failed:'Connection failed',left:'Opponent left'})[state.connection]}</span></button>`;
+    }
+    function render() {
+      renderNav(); renderHeader();
+      const main = $('#main');
+      if (state.route === 'games') main.innerHTML = gamesView();
+      else if (state.route === 'stats') main.innerHTML = statsView();
+      else if (state.route === 'settings') main.innerHTML = settingsView();
+      else if (state.route === 'chat') { main.innerHTML = chatView(); state.chatOpen = true; state.unread = 0; updateChatBadge(); requestAnimationFrame(renderMessages); }
+      else { state.chatOpen = false; main.innerHTML = homeView(); }
+      bindView(); connection.updateRoomUI();
+    }
+    function playerCard(profile, label, local = false) {
+      const p = profile || { nickname: 'Waiting for player two', avatar: '＋', color: '#30352d', emoji: '' };
+      return `<div class="flex items-center gap-3 min-w-0">
+        <div class="relative">${avatarHTML(p, 'w-14 h-14', 'text-3xl')}<span class="absolute -bottom-0.5 -right-0.5 status-dot ${profile ? 'online' : ''}"></span></div>
+        <div class="min-w-0"><div class="eyebrow muted">${label}</div><div class="font-extrabold truncate mt-1">${escapeText(p.nickname)} ${escapeText(p.emoji || '')}</div><div class="text-xs muted mt-0.5">${local ? `${state.stats.won} wins · ${state.stats.played} matches` : profile ? 'Ready to play' : 'Share an invite to join'}</div></div>
+      </div>`;
+    }
+    function homeView() {
+      const recent = state.history.slice(0, 3);
+      return `<div class="view pt-3">
+        <section class="card p-5 md:p-7 overflow-hidden relative">
+          <div class="absolute -right-12 -top-16 w-52 h-52 rounded-full opacity-10" style="background:var(--accent)"></div>
+          <div class="flex items-start justify-between gap-3 relative">
+            <div><div class="eyebrow accent">Your private lobby</div><h1 class="display text-3xl md:text-4xl mt-2">${state.connection === 'connected' ? 'Better together.' : 'Find your player two.'}</h1><p class="muted text-sm mt-2 max-w-md">${state.connection === 'connected' ? 'Pick a game, send a reaction, and keep the rivalry going.' : 'One room. Two phones. Zero accounts.'}</p></div>
+            ${connectionPill()}
           </div>
-          <div class="rounded-2xl p-3 border" style="background:var(--bg);border-color:var(--line)">
-            <div class="flex items-center gap-2.5">
-              <div id="oppAvatar" class="w-12 h-12 rounded-2xl grid place-items-center text-2xl shrink-0" style="background:#2DD4BF22;border:2px dashed var(--line)">?</div>
-              <div class="min-w-0">
-                <div id="oppName" class="font-bold text-sm truncate">Waiting…</div>
-                <div id="oppSub" class="text-[11px]" style="color:var(--mut)">Guest slot empty</div>
-              </div>
-            </div>
-            <div id="oppStatus" class="mt-3 text-center text-xs font-bold py-2 rounded-xl" style="background:var(--card2);color:var(--mut)">Share invite to play →</div>
+          <div class="grid md:grid-cols-[1fr_auto_1fr] items-center gap-4 mt-7">
+            ${playerCard(state.profile, 'Player one · you', true)}
+            <div class="hidden md:grid place-items-center"><span class="display text-xl muted">VS</span></div>
+            ${playerCard(state.remoteProfile, 'Player two')}
           </div>
+          ${state.roomCode ? roomPanel() : connectPanel()}
+        </section>
+
+        ${state.roomCode ? `<section class="grid grid-cols-3 gap-2 mt-4">
+          ${scoreTile('You', state.session.me, 'var(--accent)')}${scoreTile('Draws', state.session.draws, 'var(--muted)')}${scoreTile(state.remoteProfile?.nickname || 'Player 2', state.session.opponent, 'var(--coral)')}
+        </section>` : ''}
+
+        <section class="mt-8">
+          <div class="flex items-end justify-between mb-4"><div><div class="eyebrow muted">Choose your next obsession</div><h2 class="display text-2xl mt-1">Game library</h2></div><button class="btn !min-h-10" data-nav="games">View all <span>→</span></button></div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">${games.slice(0,4).map(gameCard).join('')}</div>
+        </section>
+
+        <section class="grid md:grid-cols-2 gap-4 mt-8">
+          <div class="card p-5"><div class="flex justify-between items-center"><h3 class="font-extrabold">Recent matches</h3><button class="text-xs accent font-bold" data-nav="stats">History →</button></div>
+            ${recent.length ? `<div class="mt-3 divide-y divide-[var(--line)]">${recent.map(historyRow).join('')}</div>` : emptyState('🏁', 'No matches yet', 'Your completed games will appear here.')}
+          </div>
+          <div class="card p-5"><div class="flex justify-between items-center"><h3 class="font-extrabold">Achievements</h3><span class="text-xs muted">${state.achievements.length} / 8</span></div>
+            <div class="grid grid-cols-4 gap-2 mt-4">${achievementPreview()}</div>
+          </div>
+        </section>
+      </div>`;
+    }
+    function connectPanel() {
+      return `<div class="grid sm:grid-cols-2 gap-3 mt-7 pt-6 border-t border-[var(--line)]">
+        <button class="btn btn-primary !min-h-14" data-action="create-room"><span class="text-lg">＋</span> Create a room</button>
+        <button class="btn !min-h-14" data-action="join-modal">Enter room code <span>→</span></button>
+      </div>`;
+    }
+    function roomPanel() {
+      const active = ['creating','waiting','connecting','reconnecting','interrupted','failed'].includes(state.connection);
+      return `<div class="mt-6 pt-5 border-t border-[var(--line)]">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><div class="eyebrow muted">Room code</div><button class="display text-2xl tracking-[.14em] mt-1" data-action="copy-code" title="Copy room code">${state.roomCode} <span class="text-sm">⧉</span></button></div>
+          <div class="flex gap-2"><button class="btn" data-action="share-room">Share invite</button><button class="btn btn-primary" data-action="qr-modal">QR code</button></div>
         </div>
-
-        <!-- Scoreboard strip -->
-        <div class="grid grid-cols-3 gap-2 mt-3 text-center">
-          <div class="rounded-xl py-2.5" style="background:var(--bg)"><div id="sbMe" class="font-disp font-bold text-xl" style="color:var(--acc)">0</div><div class="text-[10px] font-bold" style="color:var(--mut)">YOU</div></div>
-          <div class="rounded-xl py-2.5" style="background:var(--bg)"><div id="sbDraw" class="font-disp font-bold text-xl">0</div><div class="text-[10px] font-bold" style="color:var(--mut)">DRAWS</div></div>
-          <div class="rounded-xl py-2.5" style="background:var(--bg)"><div id="sbOpp" class="font-disp font-bold text-xl" style="color:var(--teal)">0</div><div class="text-[10px] font-bold" style="color:var(--mut)">OPPONENT</div></div>
+        ${active ? `<div class="flex items-center justify-between gap-3 mt-4 rounded-2xl bg-[var(--surface-2)] p-3"><span class="text-xs muted">${state.connection === 'interrupted' ? 'Mobile browsers may pause connections in the background.' : 'Keep this page open while your friend joins.'}</span><button class="text-xs font-bold accent whitespace-nowrap" data-action="reconnect">Reconnect</button></div>` : ''}
+        <button class="text-xs muted font-semibold mt-4" data-action="leave-room">Leave room</button>
+      </div>`;
+    }
+    function scoreTile(label, value, color) { return `<div class="card p-3 text-center min-w-0"><div class="display text-2xl" style="color:${color}">${Number(value) || 0}</div><div class="text-[10px] muted font-bold truncate mt-1">${escapeText(label)}</div></div>`; }
+    function gameCard(game) {
+      const favorite = state.favorites.includes(game.id);
+      return `<article class="game-card card overflow-hidden">
+        <div class="game-art h-28 grid place-items-center" style="background:linear-gradient(145deg,${game.colors[0]},${game.colors[1]})">
+          <span class="text-5xl drop-shadow-lg">${game.icon}</span>
+          <button class="absolute z-10 top-2 right-2 w-9 h-9 rounded-xl bg-black/20 text-white" data-favorite="${game.id}" aria-label="${favorite ? 'Remove from' : 'Add to'} favorites">${favorite ? '★' : '☆'}</button>
         </div>
-
-        <!-- Connect actions -->
-        <div id="lobbyActions" class="mt-4">
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="createRoom()" class="btn btn-p py-3.5 text-sm">＋ Create room</button>
-            <button onclick="openConnect()" class="btn btn-s py-3.5 text-sm">🔑 Enter code</button>
-          </div>
-          <div id="roomInfo" class="hidden mt-3 rounded-2xl p-3 border" style="background:var(--bg);border-color:var(--line)">
-            <div class="flex items-center gap-3">
-              <div id="qrBox" class="w-[92px] h-[92px] rounded-xl bg-white p-1.5 shrink-0 grid place-items-center overflow-hidden"></div>
-              <div class="flex-1 min-w-0">
-                <div class="text-[10px] font-bold tracking-widest" style="color:var(--mut)">ROOM CODE</div>
-                <div id="roomCodeTxt" class="font-disp font-bold text-3xl tracking-[.2em]" style="color:var(--acc2)">------</div>
-                <div class="text-xs" style="color:var(--mut)">Scan QR or share link</div>
-                <div class="flex gap-2 mt-2">
-                  <button onclick="copyInvite()" class="btn btn-p flex-1 py-2 text-xs">📋 Copy link</button>
-                  <button onclick="leaveRoom(true)" class="btn btn-s px-3 py-2 text-xs">Leave</button>
-                </div>
-              </div>
-            </div>
-            <div id="connStateTxt" class="text-center text-xs font-bold mt-2.5 py-1.5 rounded-lg" style="background:var(--card2);color:var(--acc2)">⏳ Waiting for opponent…</div>
-          </div>
+        <div class="p-3"><div class="text-[9px] uppercase tracking-wider font-extrabold muted">${game.category}</div><h3 class="font-extrabold text-sm mt-1 leading-tight">${game.title}</h3>
+          <div class="flex items-center justify-between mt-3"><span class="text-[10px] muted">◷ ${game.time}</span><button class="w-9 h-9 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] font-black" data-play="${game.id}" aria-label="Invite to ${game.title}">→</button></div>
         </div>
-      </div>
-    </div>
+      </article>`;
+    }
+    function gamesView() {
+      return `<div class="view pt-3"><div class="flex items-end justify-between"><div><div class="eyebrow accent">The whole collection</div><h1 class="display text-3xl mt-1">Pick your game.</h1></div><span class="text-xs muted">${games.length} games</span></div>
+        <div class="relative mt-5"><span class="absolute left-4 top-3.5 muted">⌕</span><input id="gameSearch" class="field !pl-10" type="search" placeholder="Search games" maxlength="40" aria-label="Search games"></div>
+        <div id="categoryFilters" class="flex gap-2 overflow-x-auto no-scrollbar py-4">${categories.map((cat,i) => `<button class="btn !min-h-9 !px-4 !text-xs whitespace-nowrap ${i === 0 ? 'btn-primary' : ''}" data-category="${cat}">${cat}</button>`).join('')}</div>
+        <div id="gamesGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">${games.map(gameCard).join('')}</div>
+        <p class="text-xs muted text-center mt-6">Game modules are added in Stages 2–3. Invitations and ready-up are available now for integration testing.</p>
+      </div>`;
+    }
+    function statsView() {
+      const winRate = state.stats.played ? Math.round(state.stats.won / state.stats.played * 100) : 0;
+      return `<div class="view pt-3"><div class="eyebrow accent">Your local record</div><h1 class="display text-3xl mt-1">Keep score.</h1>
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
+          ${statCard('Matches', state.stats.played)}${statCard('Win rate', `${winRate}%`)}${statCard('Current streak', state.stats.streak)}${statCard('Best streak', state.stats.bestStreak)}
+        </section>
+        <section class="card p-5 mt-5"><h2 class="font-extrabold">Match history</h2>${state.history.length ? `<div class="divide-y divide-[var(--line)]">${state.history.map(historyRow).join('')}</div>` : emptyState('🏁','No matches recorded','Results from completed multiplayer matches will be saved on this device.')}</section>
+        <section class="card p-5 mt-5"><div class="flex items-center justify-between"><h2 class="font-extrabold">Achievements</h2><span class="text-xs muted">${state.achievements.length} unlocked</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">${achievementList()}</div></section>
+        ${state.history.length ? '<button class="btn btn-danger mt-5" data-action="clear-history">Clear match history</button>' : ''}
+      </div>`;
+    }
+    function statCard(label, value) { return `<div class="card p-4"><div class="display text-3xl">${value}</div><div class="text-xs muted font-semibold mt-1">${label}</div></div>`; }
+    function historyRow(item) {
+      const game = games.find(g => g.id === item.gameId);
+      return `<div class="py-3 flex items-center gap-3"><span class="text-2xl">${game?.icon || '🎮'}</span><div class="min-w-0 flex-1"><div class="font-bold text-sm truncate">${escapeText(game?.title || item.gameName || 'Game')}</div><div class="text-[11px] muted mt-0.5">${escapeText(item.score || '—')} · ${formatDuration(Number(item.duration) || 0)}</div></div><span class="text-xs font-extrabold ${item.result === 'win' ? 'accent' : item.result === 'loss' ? 'text-[var(--danger)]' : 'muted'}">${escapeText(item.result || 'draw')}</span></div>`;
+    }
+    const achievements = [
+      { id:'first-win', icon:'🏆', title:'First Victory', hint:'Win a match' }, { id:'beginner', icon:'🕹️', title:'Arcade Beginner', hint:'Play one match' },
+      { id:'ten', icon:'🔟', title:'Ten Matches', hint:'Play ten matches' }, { id:'reaction', icon:'⚡', title:'Perfect Reaction', hint:'React under 200 ms' },
+      { id:'pong', icon:'🏓', title:'Pong Champion', hint:'Win five Pong matches' }, { id:'comeback', icon:'🔥', title:'Comeback', hint:'Win after trailing' },
+      { id:'explorer', icon:'🧭', title:'Game Explorer', hint:'Play three game types' }, { id:'streak', icon:'🚀', title:'Winning Streak', hint:'Win three in a row' }
+    ];
+    function achievementPreview() { return achievements.slice(0,4).map(a => `<div class="text-center ${state.achievements.includes(a.id) ? '' : 'opacity-30 grayscale'}"><div class="text-3xl">${a.icon}</div><div class="text-[9px] font-bold mt-1 truncate">${a.title}</div></div>`).join(''); }
+    function achievementList() { return achievements.map(a => `<div class="rounded-2xl bg-[var(--surface-2)] p-3 ${state.achievements.includes(a.id) ? '' : 'opacity-40 grayscale'}"><div class="text-2xl">${a.icon}</div><div class="text-xs font-extrabold mt-2">${a.title}</div><div class="text-[10px] muted mt-1">${state.achievements.includes(a.id) ? 'Unlocked' : a.hint}</div></div>`).join(''); }
+    function emptyState(icon, title, copy) { return `<div class="text-center py-7"><div class="text-3xl">${icon}</div><div class="font-bold text-sm mt-2">${title}</div><div class="text-xs muted mt-1 max-w-xs mx-auto">${copy}</div></div>`; }
+    function chatView() {
+      return `<div class="view pt-3"><div class="eyebrow accent">Just between you two</div><h1 class="display text-3xl mt-1">Private chat.</h1>
+        <section class="card mt-5 overflow-hidden flex flex-col chat-panel">
+          <div class="p-4 border-b border-[var(--line)] flex items-center justify-between"><div class="flex items-center gap-3">${avatarHTML(state.remoteProfile || {avatar:'＋',color:'#30352d'}, 'w-10 h-10','text-xl')}<div><div class="font-bold text-sm">${escapeText(state.remoteProfile?.nickname || 'No opponent connected')}</div><div id="typingIndicator" class="text-[11px] accent h-4"></div></div></div><span class="text-[10px] muted">P2P · not saved</span></div>
+          <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite"></div>
+          <div class="p-3 border-t border-[var(--line)]"><div class="flex gap-1 mb-2">${['😂','🔥','👏','😮','❤️'].map(e => `<button class="w-9 h-9 rounded-xl hover:bg-[var(--surface-2)]" data-reaction="${e}">${e}</button>`).join('')}</div>
+            <form id="chatForm" class="flex gap-2"><input id="chatInput" class="field" maxlength="500" autocomplete="off" placeholder="${state.conn?.open ? 'Message your duo…' : 'Connect to start chatting'}" ${state.conn?.open ? '' : 'disabled'}><button class="btn btn-primary !px-4" ${state.conn?.open ? '' : 'disabled'} aria-label="Send message">↑</button></form>
+          </div>
+        </section>
+      </div>`;
+    }
+    function renderMessages() {
+      const root = $('#messages'); if (!root) return;
+      root.innerHTML = state.messages.length ? '' : `<div class="h-full grid place-items-center text-center"><div><div class="text-4xl">💬</div><p class="font-bold text-sm mt-3">No messages yet</p><p class="text-xs muted mt-1">Messages travel directly between your devices.</p></div></div>`;
+      state.messages.forEach(message => {
+        const row = document.createElement('div'); row.className = `flex ${message.own ? 'justify-end' : 'justify-start'} message-in`;
+        const bubble = document.createElement('div'); bubble.className = `max-w-[82%] rounded-2xl px-3 py-2 ${message.own ? 'bg-[var(--accent)] text-[var(--accent-ink)] rounded-br-md' : 'bg-[var(--surface-2)] rounded-bl-md'}`;
+        const text = document.createElement('div'); text.className = 'text-sm whitespace-pre-wrap break-words'; text.textContent = message.text;
+        const time = document.createElement('div'); time.className = 'text-[9px] opacity-60 mt-1 text-right'; time.textContent = new Date(message.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        bubble.append(text,time); row.append(bubble); root.append(row);
+      });
+      root.scrollTop = root.scrollHeight;
+    }
+    function settingsView() {
+      return `<div class="view pt-3"><div class="eyebrow accent">Make it yours</div><h1 class="display text-3xl mt-1">Settings.</h1>
+        <section class="card p-5 mt-6"><h2 class="font-extrabold">Player profile</h2><button class="w-full flex items-center gap-4 mt-4 text-left" data-action="profile-modal">${avatarHTML(state.profile,'w-16 h-16','text-4xl')}<div class="flex-1"><div class="font-extrabold">${escapeText(state.profile.nickname)} ${escapeText(state.profile.emoji)}</div><div class="text-xs muted mt-1">Nickname, avatar and colors</div></div><span>→</span></button></section>
+        <section class="card p-5 mt-4 space-y-5"><h2 class="font-extrabold">Preferences</h2>
+          ${settingToggle('Sound effects','sound',state.settings.sound)}${settingToggle('Vibration','vibration',state.settings.vibration)}${settingToggle('Reduced animations','reducedMotion',state.settings.reducedMotion)}${settingToggle('Background chat notifications','chatNotifications',state.settings.chatNotifications)}
+          <label class="block text-sm font-bold">Master volume <input id="volumeSetting" class="w-full mt-3 accent-[var(--accent)]" type="range" min="0" max="1" step=".05" value="${state.settings.volume}"></label>
+          <div><div class="text-sm font-bold mb-2">Theme</div><div class="grid grid-cols-2 gap-2"><button class="btn ${state.settings.theme === 'dark' ? 'btn-primary' : ''}" data-theme-choice="dark">Dark</button><button class="btn ${state.settings.theme === 'light' ? 'btn-primary' : ''}" data-theme-choice="light">Light</button></div></div>
+        </section>
+        <section class="card p-5 mt-4"><h2 class="font-extrabold">Privacy & data</h2><p class="text-xs muted leading-relaxed mt-2">Chat is session-only and travels directly between peers. Profile, preferences, statistics and achievements stay on this device. PeerJS uses external signaling infrastructure to establish WebRTC connections; WebRTC media/data transport is encrypted.</p><button class="btn btn-danger mt-4" data-action="clear-data">Reset local data</button></section>
+        <section class="card p-5 mt-4"><h2 class="font-extrabold">About Duo Arcade 2</h2><p class="text-xs muted mt-2">Version ${appVersion}</p><p class="text-xs muted mt-2 leading-relaxed">A static, account-free, two-player arcade. No application backend, analytics or advertising.</p><button class="btn mt-4" data-action="deployment-info">Run & deployment notes</button></section>
+      </div>`;
+    }
+    function settingToggle(label, key, checked) { return `<label class="flex items-center justify-between gap-4 cursor-pointer"><span class="text-sm font-bold">${label}</span><input type="checkbox" data-setting="${key}" class="w-5 h-5 accent-[var(--accent)]" ${checked ? 'checked' : ''}></label>`; }
 
-    <!-- Quick play -->
-    <div class="flex items-center justify-between mt-6 mb-3">
-      <h2 class="font-disp font-bold text-lg">🎮 Quick play</h2>
-      <button onclick="showView('games')" class="text-xs font-bold" style="color:var(--acc)">All games →</button>
-    </div>
-    <div id="quickRow" class="grid grid-cols-3 gap-2.5"></div>
+    // ---------- Modals ----------
+    function openModal(content, labelledBy = 'modalTitle') {
+      $('#modalRoot').innerHTML = `<div class="modal-backdrop fixed inset-0 z-[70] flex items-end md:items-center justify-center p-0 md:p-6" role="dialog" aria-modal="true" aria-labelledby="${labelledBy}"><div class="sheet surface w-full max-w-lg rounded-t-[28px] md:rounded-[28px] p-5 safe-bottom max-h-[92dvh] overflow-y-auto">${content}</div></div>`;
+      $('.modal-backdrop').addEventListener('click', event => { if (event.target.classList.contains('modal-backdrop')) closeModal(); });
+    }
+    function closeModal() { $('#modalRoot').innerHTML = ''; }
+    function modalHeader(title, subtitle = '') { return `<div class="flex items-start justify-between gap-4"><div><h2 id="modalTitle" class="display text-2xl">${title}</h2>${subtitle ? `<p class="text-xs muted mt-2">${subtitle}</p>` : ''}</div><button class="icon-btn" data-action="close-modal" aria-label="Close">✕</button></div>`; }
+    function showJoinModal(code = '') {
+      openModal(`${modalHeader('Join a room','Ask player one for their six-character code.')}<form id="joinForm" class="mt-6"><input id="joinCode" class="field display text-center !text-2xl tracking-[.18em] uppercase" maxlength="6" value="${escapeText(connection.normalizeCode(code))}" placeholder="ABC234" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn btn-primary w-full mt-3 !min-h-13">Connect to room</button></form><p class="text-[11px] muted mt-4 leading-relaxed">The room code maps to a PeerJS room identifier. Only one guest can join a room.</p>`);
+      setTimeout(() => $('#joinCode')?.focus(), 100);
+    }
+    function showQRModal() {
+      if (!state.roomCode) return;
+      const link = inviteLink();
+      openModal(`${modalHeader('Scan. Connect. Play.','Open Duo Arcade 2 on the second phone and scan this code.')}<div class="qr-wrap bg-white p-4 rounded-3xl mt-5 max-w-[280px] mx-auto"><canvas id="qrCanvas"></canvas></div><div class="text-center mt-4"><div class="eyebrow muted">Or enter code</div><div class="display text-3xl tracking-[.14em] mt-2">${state.roomCode}</div></div><div class="grid grid-cols-2 gap-2 mt-5"><button class="btn" data-action="copy-link">Copy link</button><button class="btn btn-primary" data-action="share-room">Share</button></div>`);
+      if (window.QRCode) QRCode.toCanvas($('#qrCanvas'), link, { width: 260, margin: 1, color: { dark: '#151a12', light: '#ffffff' } }, error => { if (error) toast('Could not generate QR code. Use the room code instead.'); });
+      else $('.qr-wrap').innerHTML = '<p class="text-black text-sm text-center">QR library unavailable. Use the room code or invite link.</p>';
+    }
+    function showProfileModal() {
+      const avatars = ['🦊','🐼','🐸','🐯','🐙','🤖','👾','🐵','🦁','🐰','🐨','🦄','🐝','🦋','🐢','🐬'];
+      const emojis = ['','⚡','🔥','😎','🎯','🌟','🕹️','🏆'];
+      openModal(`${modalHeader('Your player card','Your identity is shared only with your connected opponent.')}<form id="profileForm" class="mt-5">
+        <label class="text-xs font-bold muted">Nickname<input name="nickname" class="field mt-2" maxlength="20" required value="${escapeText(state.profile.nickname)}"></label>
+        <div class="text-xs font-bold muted mt-5 mb-2">Avatar</div><div class="grid grid-cols-8 gap-1.5">${avatars.map(a => `<label><input class="peer sr-only" type="radio" name="avatar" value="${a}" ${a === state.profile.avatar ? 'checked' : ''}><span class="grid place-items-center aspect-square rounded-xl bg-[var(--surface-2)] peer-checked:ring-2 peer-checked:ring-[var(--accent)] text-2xl cursor-pointer">${a}</span></label>`).join('')}</div>
+        <div class="grid grid-cols-2 gap-3 mt-5"><label class="text-xs font-bold muted">Avatar color<input name="color" type="color" class="field mt-2 !p-1 h-12" value="${validColor(state.profile.color)}"></label><label class="text-xs font-bold muted">Accent color<input name="accent" type="color" class="field mt-2 !p-1 h-12" value="${validColor(state.profile.accent)}"></label></div>
+        <label class="text-xs font-bold muted block mt-5">Status emoji<select name="emoji" class="field mt-2">${emojis.map(e => `<option value="${e}" ${e === state.profile.emoji ? 'selected' : ''}>${e || 'None'}</option>`).join('')}</select></label>
+        <button class="btn btn-primary w-full mt-6">Save player card</button></form>`);
+    }
+    function showInvitePending() {
+      const invite = state.gameInvite; if (!invite) return;
+      openModal(`${modalHeader('Invitation sent',`${invite.icon} ${escapeText(invite.title)}`)}<div class="text-center py-8"><div class="text-6xl pulse">${invite.icon}</div><p class="font-bold mt-5">Waiting for ${escapeText(state.remoteProfile?.nickname || 'player two')}…</p><p class="text-xs muted mt-2">They can accept or decline on their device.</p></div><button class="btn w-full" data-action="cancel-invite">Cancel invitation</button>`);
+    }
+    function openInviteModal(game) {
+      openModal(`${modalHeader('Game invitation',`${escapeText(state.remoteProfile?.nickname || 'Player two')} wants to play`)}<div class="text-center py-7"><div class="text-7xl">${game.icon}</div><h3 class="display text-2xl mt-4">${game.title}</h3><p class="text-sm muted mt-2">${game.description}</p><div class="text-xs muted mt-3">${game.time} · ${game.category}</div></div><div class="grid grid-cols-2 gap-3"><button class="btn" data-action="decline-invite">Decline</button><button class="btn btn-primary" data-action="accept-invite">Let’s play</button></div>`);
+    }
+    function openReadyModal() {
+      const invite = state.gameInvite; const game = games.find(g => g.id === invite?.gameId); if (!game) return;
+      openModal(`${modalHeader('Ready to play?',`${game.icon} ${game.title}`)}<div class="grid grid-cols-2 gap-3 my-7">${readyTile(state.profile.nickname,state.profile.avatar,state.profile.color,invite.ready)}${readyTile(state.remoteProfile?.nickname || 'Player 2',state.remoteProfile?.avatar || '🎮',state.remoteProfile?.color,invite.remoteReady)}</div><button id="readyButton" class="btn btn-primary w-full !min-h-13" data-action="ready">I’m ready</button><p class="text-[11px] muted text-center mt-3">The game starts only when both players are ready.</p>`);
+      updateReadyModal();
+    }
+    function readyTile(name, avatar, color, ready) { return `<div class="rounded-2xl bg-[var(--surface-2)] p-4 text-center"><div class="avatar w-14 h-14 text-3xl mx-auto" style="background:${validColor(color)}">${escapeText(avatar)}</div><div class="font-bold text-sm truncate mt-2">${escapeText(name)}</div><div class="text-xs mt-2 ${ready ? 'accent' : 'muted'}">${ready ? '✓ Ready' : 'Not ready'}</div></div>`; }
+    function updateReadyModal() {
+      const button = $('#readyButton'); if (button && state.gameInvite?.ready) { button.disabled = true; button.textContent = state.gameInvite.remoteReady ? 'Starting…' : 'Waiting for opponent…'; }
+    }
+    function showDeploymentInfo() {
+      openModal(`${modalHeader('Run & deploy','No build step is required.')}<div class="space-y-4 mt-5 text-sm leading-relaxed"><div><h3 class="font-bold">Run locally</h3><p class="muted mt-1">Serve the folder over HTTP, for example <code class="accent">python3 -m http.server 8080</code>, then open <code class="accent">http://localhost:8080</code>.</p></div><div><h3 class="font-bold">GitHub Pages</h3><p class="muted mt-1">Upload index.html to a repository, then enable Settings → Pages → Deploy from a branch. All application paths are relative.</p></div><div><h3 class="font-bold">Two-device test</h3><p class="muted mt-1">Open the deployed HTTPS URL on both phones. Create a room on one and use its QR, link or code on the other.</p></div><div class="rounded-2xl bg-[var(--surface-2)] p-3 text-xs muted">Internet access is required for the PeerJS and QR CDN scripts and PeerJS signaling. Game traffic uses encrypted WebRTC data channels.</div></div>`);
+    }
+    function inviteLink() { return `${location.href.split('#')[0]}#room=${state.roomCode}`; }
+    async function shareRoom() {
+      if (!state.roomCode) return;
+      const data = { title: 'Duo Arcade 2', text: `Join my arcade room. Code: ${state.roomCode}`, url: inviteLink() };
+      if (navigator.share) { try { await navigator.share(data); return; } catch (error) { if (error.name === 'AbortError') return; } }
+      copyText(inviteLink(), 'Invite link copied.');
+    }
+    async function copyText(text, message = 'Copied.') { try { await navigator.clipboard.writeText(text); toast(message); } catch { toast('Copy is unavailable. Select and copy the room details manually.'); } }
 
-    <!-- Recent -->
-    <h2 class="font-disp font-bold text-lg mt-6 mb-3">🕐 Recently played</h2>
-    <div id="recentRow" class="flex gap-2.5 overflow-x-auto pb-1"></div>
+    // ---------- Events ----------
+    function bindView() {
+      const search = $('#gameSearch');
+      if (search) search.addEventListener('input', filterGames);
+      $$('[data-category]').forEach(button => button.addEventListener('click', () => {
+        $$('[data-category]').forEach(b => b.classList.remove('btn-primary')); button.classList.add('btn-primary'); filterGames(); feedback();
+      }));
+      let typingTimer;
+      $('#chatInput')?.addEventListener('input', () => { sendTyping(true); clearTimeout(typingTimer); typingTimer = setTimeout(() => sendTyping(false), 900); });
+      $$('[data-setting]').forEach(input => input.addEventListener('change', () => {
+        state.settings[input.dataset.setting] = input.checked; storage.set('settings', state.settings); applySettings(); feedback();
+      }));
+      $('#volumeSetting')?.addEventListener('input', event => { state.settings.volume = Number(event.target.value); storage.set('settings', state.settings); });
+      $$('[data-theme-choice]').forEach(button => button.addEventListener('click', () => { state.settings.theme = button.dataset.themeChoice; storage.set('settings', state.settings); applySettings(); render(); }));
+    }
+    function filterGames() {
+      const grid = $('#gamesGrid'); if (!grid) return;
+      const query = safeText($('#gameSearch')?.value, 40).toLowerCase();
+      const active = $('[data-category].btn-primary')?.dataset.category || 'All';
+      const filtered = games.filter(game => (active === 'All' || game.category === active) && `${game.title} ${game.description} ${game.category}`.toLowerCase().includes(query));
+      grid.innerHTML = filtered.length ? filtered.map(gameCard).join('') : emptyState('🔎','No games found','Try another search or category.');
+    }
+    function saveProfile(event) {
+      event.preventDefault(); const form = new FormData(event.target);
+      const nickname = safeText(form.get('nickname'), 20).trim(); if (!nickname) return toast('Choose a nickname.');
+      state.profile = { ...state.profile, nickname, avatar: safeText(form.get('avatar'), 8) || '🎮', color: validColor(form.get('color')), accent: validColor(form.get('accent')), emoji: safeText(form.get('emoji'), 8) };
+      storage.set('profile', state.profile); connection.send('profile', { profile: publicProfile() }, true); closeModal(); render(); toast('Player card updated.'); feedback('success');
+    }
+    function navigate(route) {
+      if (route === 'chat') { state.route = 'chat'; state.unread = 0; state.chatOpen = true; }
+      else { state.chatOpen = false; state.route = route; }
+      feedback(); render(); window.scrollTo({ top: 0, behavior: state.settings.reducedMotion ? 'auto' : 'smooth' });
+    }
+    function applySettings() {
+      document.documentElement.dataset.theme = state.settings.theme;
+      document.documentElement.classList.toggle('reduce-motion', state.settings.reducedMotion);
+      $('meta[name="theme-color"]').content = state.settings.theme === 'dark' ? '#10110f' : '#f3f4ed';
+    }
+    document.addEventListener('submit', event => {
+      if (event.target.id === 'chatForm') {
+        event.preventDefault(); const input = $('#chatInput'); if (sendChat(input.value)) { input.value = ''; sendTyping(false); }
+      } else if (event.target.id === 'profileForm') saveProfile(event);
+      else if (event.target.id === 'joinForm') {
+        event.preventDefault(); const code = $('#joinCode').value; closeModal(); connection.joinRoom(code); render();
+      }
+    });
+    document.addEventListener('click', event => {
+      const nav = event.target.closest('[data-nav]'); if (nav) return navigate(nav.dataset.nav);
+      const play = event.target.closest('[data-play]');
+      if (play) { feedback(); inviteToGame(play.dataset.play); return; }
+      const favorite = event.target.closest('[data-favorite]');
+      if (favorite) {
+        const id = favorite.dataset.favorite;
+        state.favorites = state.favorites.includes(id) ? state.favorites.filter(x => x !== id) : [...state.favorites, id];
+        storage.set('favorites', state.favorites); feedback(); render(); return;
+      }
+      const action = event.target.closest('[data-action]')?.dataset.action;
+      if (action === 'create-room') { feedback(); connection.createRoom(); }
+      else if (action === 'join-modal') showJoinModal();
+      else if (action === 'qr-modal') showQRModal();
+      else if (action === 'copy-code') copyText(state.roomCode, 'Room code copied.');
+      else if (action === 'copy-link') copyText(inviteLink(), 'Invite link copied.');
+      else if (action === 'share-room') shareRoom();
+      else if (action === 'leave-room') connection.leave();
+      else if (action === 'reconnect') { feedback(); connection.manualReconnect(); }
+      else if (action === 'close-modal') closeModal();
+      else if (action === 'profile-modal') showProfileModal();
+      else if (action === 'deployment-info') showDeploymentInfo();
+      else if (action === 'decline-invite') respondInvite(false);
+      else if (action === 'accept-invite') { feedback('success'); respondInvite(true); }
+      else if (action === 'ready') setReady();
+      else if (action === 'cancel-invite') { if (state.gameInvite) connection.send('game-response', { id: state.gameInvite.id, accepted: false }, true); state.gameInvite = null; closeModal(); }
+      else if (action === 'clear-history' && confirm('Clear local match history?')) { state.history = []; storage.set('history', []); render(); }
+      else if (action === 'clear-data' && confirm('Reset profile, preferences, statistics and achievements on this device?')) { ['profile','settings','stats','history','achievements','favorites'].forEach(key => storage.remove(key)); location.reload(); }
+      else if (action === 'connection-details') toast(({offline:'Create or join a room to connect.',waiting:'Your room is open. Share the QR, link or code.',connected:'Direct peer connection active.',interrupted:'Connection interrupted. Recovery will begin when the browser resumes.',reconnecting:'Trying to restore the direct connection.',failed:'The connection failed. Leave and create a new room, or reconnect.',left:'Your opponent left. Create a new room to play again.'})[state.connection] || 'Connection status updated.');
+      const reaction = event.target.closest('[data-reaction]'); if (reaction) { sendReaction(reaction.dataset.reaction); vibrate(); }
+    });
+    $('#headerChat').addEventListener('click', () => navigate('chat'));
+    $('#headerProfile').addEventListener('click', () => showProfileModal());
+    $('#desktopSettings').addEventListener('click', () => navigate('settings'));
+    document.addEventListener('pointerdown', initAudio, { once: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.roomCode && !state.manualClose) {
+        if (state.conn?.open) { state.lastPong = Math.min(state.lastPong, now() - 5000); connection.send('ping', { at: now() }); connection.send('sync-request', {}); }
+        else connection.manualReconnect();
+      }
+    });
+    window.addEventListener('online', () => { if (state.roomCode && !state.conn?.open) connection.manualReconnect(); });
+    window.addEventListener('offline', () => { if (state.roomCode) connection.setStatus('interrupted', 'Device is offline'); });
+    window.addEventListener('pagehide', () => connection.cleanup(true));
+    window.addEventListener('pageshow', event => { if (event.persisted && state.roomCode && !state.manualClose) connection.manualReconnect(); });
+    window.addEventListener('beforeunload', () => connection.cleanup(true));
 
-    <!-- Achievements preview -->
-    <h2 class="font-disp font-bold text-lg mt-6 mb-3">🏆 Achievements</h2>
-    <div id="achRow" class="grid grid-cols-4 gap-2.5"></div>
-  </section>
+    // Public local stats API for future game modules. Results are only recorded after a real match.
+    window.DuoArcade = Object.freeze({
+      version: appVersion,
+      gameManager,
+      recordResult({ gameId, result, score = '', duration = 0 }) {
+        if (!games.some(g => g.id === gameId) || !['win','loss','draw'].includes(result)) return false;
+        const item = { id: uid(), gameId, result, score: safeText(score, 30), duration: clamp(Number(duration) || 0, 0, 86400), at: now() };
+        state.history.unshift(item); state.history = state.history.slice(0,100); state.stats.played++;
+        if (result === 'win') { state.stats.won++; state.stats.streak++; state.stats.bestStreak = Math.max(state.stats.bestStreak, state.stats.streak); state.session.me++; }
+        if (result === 'loss') { state.stats.lost++; state.stats.streak = 0; state.session.opponent++; }
+        if (result === 'draw') { state.stats.draws++; state.session.draws++; }
+        state.stats.byGame[gameId] = state.stats.byGame[gameId] || { played:0, won:0, lost:0, draws:0 };
+        const gameStats = state.stats.byGame[gameId]; gameStats.played++; gameStats[result === 'win' ? 'won' : result === 'loss' ? 'lost' : 'draws']++;
+        storage.set('stats', state.stats); storage.set('history', state.history);
+        checkAchievements(); render(); return true;
+      }
+    });
+    function checkAchievements() {
+      const unlocked = new Set(state.achievements); const before = unlocked.size;
+      if (state.stats.won >= 1) unlocked.add('first-win');
+      if (state.stats.played >= 1) unlocked.add('beginner');
+      if (state.stats.played >= 10) unlocked.add('ten');
+      if (state.stats.streak >= 3) unlocked.add('streak');
+      if (Object.keys(state.stats.byGame).length >= 3) unlocked.add('explorer');
+      if ((state.stats.byGame.pong?.won || 0) >= 5) unlocked.add('pong');
+      state.achievements = [...unlocked]; storage.set('achievements', state.achievements);
+      if (unlocked.size > before) { sound('success'); toast('Achievement unlocked!'); }
+    }
 
-  <!-- GAMES -->
-  <section id="view-games" class="hidden">
-    <h1 class="font-disp font-bold text-2xl">Game library</h1>
-    <p class="text-sm" style="color:var(--mut)">11 real multiplayer games. Pick one — your partner gets an invite.</p>
-    <div class="flex gap-2 mt-4">
-      <input id="gameSearch" oninput="renderGames()" placeholder="🔍 Search games…" class="flex-1 rounded-xl px-4 py-3 text-sm border" style="background:var(--card);border-color:var(--line);color:var(--ink)">
-      <button onclick="randomGame()" class="btn btn-p px-4 text-sm shrink-0">🎲 Random</button>
-    </div>
-    <div id="catRow" class="flex gap-2 mt-3 overflow-x-auto pb-1"></div>
-    <div id="gamesGrid" class="grid grid-cols-2 gap-3 mt-3"></div>
-  </section>
-
-  <!-- CHAT -->
-  <section id="view-chat" class="hidden">
-    <h1 class="font-disp font-bold text-2xl">Chat</h1>
-    <p class="text-sm" style="color:var(--mut)">Private peer-to-peer. Nothing is stored on a server.</p>
-    <div id="chatList" class="mt-4 flex flex-col gap-2.5" style="min-height:40vh"></div>
-    <div id="typingRow" class="hidden text-xs font-bold mt-2" style="color:var(--teal)">Opponent is typing…</div>
-    <div class="sticky bottom-[86px] mt-3 rounded-2xl border p-2 flex items-end gap-2" style="background:var(--card);border-color:var(--line)">
-      <button onclick="document.getElementById('imgPick').click()" class="w-11 h-11 rounded-xl grid place-items-center text-xl shrink-0" style="background:var(--card2)">🖼️</button>
-      <input type="file" id="imgPick" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="pickImage(this)">
-      <textarea id="chatInput" rows="1" placeholder="Message… (emoji ok 😀)" class="flex-1 rounded-xl px-3 py-2.5 text-sm border resize-none" style="background:var(--bg);border-color:var(--line);color:var(--ink)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
-      <button onclick="sendChat()" class="btn btn-p w-11 h-11 grid place-items-center text-lg shrink-0">➤</button>
-    </div>
-    <div class="flex gap-2 mt-2">
-      <button onclick="quickReact('🔥')" class="btn btn-s flex-1 py-2 text-sm">🔥</button>
-      <button onclick="quickReact('😂')" class="btn btn-s flex-1 py-2 text-sm">😂</button>
-      <button onclick="quickReact('👏')" class="btn btn-s flex-1 py-2 text-sm">👏</button>
-      <button onclick="quickReact('😱')" class="btn btn-s flex-1 py-2 text-sm">😱</button>
-      <button onclick="quickReact('❤️')" class="btn btn-s flex-1 py-2 text-sm">❤️</button>
-    </div>
-  </section>
-
-  <!-- STATS -->
-  <section id="view-stats" class="hidden">
-    <h1 class="font-disp font-bold text-2xl">Statistics</h1>
-    <p class="text-sm" style="color:var(--mut)">Stored locally on this device.</p>
-    <div class="grid grid-cols-3 gap-2.5 mt-4" id="statGrid"></div>
-    <h2 class="font-disp font-bold text-lg mt-6 mb-3">📜 Match history</h2>
-    <div id="historyList" class="flex flex-col gap-2"></div>
-    <button onclick="clearHistory()" class="btn btn-s w-full py-3 mt-4 text-sm">🗑️ Clear history</button>
-  </section>
-
-  <!-- SETTINGS -->
-  <section id="view-settings" class="hidden">
-    <h1 class="font-disp font-bold text-2xl">Settings</h1>
-    <div class="card p-4 mt-4 flex flex-col gap-4">
-      <label class="flex items-center justify-between text-sm font-bold">🔊 Sound effects <input type="checkbox" id="setSfx" onchange="saveSettings()" class="w-5 h-5 accent-[#FF5A3C]"></label>
-      <label class="flex items-center justify-between text-sm font-bold">🎵 Music <input type="checkbox" id="setMusic" onchange="saveSettings()" class="w-5 h-5 accent-[#FF5A3C]"></label>
-      <label class="flex items-center justify-between text-sm font-bold">📳 Vibration <input type="checkbox" id="setVib" onchange="saveSettings()" class="w-5 h-5 accent-[#FF5A3C]"></label>
-      <label class="flex items-center justify-between text-sm font-bold">💬 Chat notifications <input type="checkbox" id="setChatN" onchange="saveSettings()" class="w-5 h-5 accent-[#FF5A3C]"></label>
-      <label class="flex items-center justify-between text-sm font-bold">✨ Reduced animations <input type="checkbox" id="setReduce" onchange="saveSettings()" class="w-5 h-5 accent-[#FF5A3C]"></label>
-      <label class="flex items-center justify-between text-sm font-bold">☀️ Light theme <input type="checkbox" id="setLight" onchange="saveSettings()" class="w-5 h-5 accent-[#FF5A3C]"></label>
-      <div>
-        <div class="text-sm font-bold mb-1.5">🔊 Master volume</div>
-        <input type="range" id="setVol" min="0" max="100" value="80" oninput="saveSettings()" class="w-full accent-[#FF5A3C]">
-      </div>
-    </div>
-    <div class="card p-4 mt-3 flex flex-col gap-2">
-      <button onclick="openProfile()" class="btn btn-s py-3 text-sm">👤 Edit profile & avatar</button>
-      <button onclick="clearStats()" class="btn btn-s py-3 text-sm">🗑️ Clear statistics</button>
-      <button onclick="clearAchievements()" class="btn btn-s py-3 text-sm">🏆 Reset achievements</button>
-      <button onclick="leaveRoom(true)" class="btn btn-s py-3 text-sm" style="color:var(--red)">🚪 Leave room</button>
-    </div>
-    <div class="card p-4 mt-3 text-sm" style="color:var(--mut)">
-      <div class="font-bold" style="color:var(--ink)">About Duo Arcade 2</div>
-      <p class="mt-1">Version 2.0.0 · Peer-to-peer via PeerJS / WebRTC. No accounts, no app server. Signaling uses PeerJS cloud (HTTPS). Works on GitHub Pages.</p>
-      <p class="mt-1">Mobile browsers may suspend connections when backgrounded — the app auto-reconnects and resyncs when you return.</p>
-    </div>
-  </section>
-
-  <!-- GAME VIEW -->
-  <section id="view-game" class="hidden">
-    <div class="flex items-center gap-2 mb-3">
-      <button onclick="exitGame()" class="btn btn-s px-3 py-2 text-xs">← Lobby</button>
-      <div class="flex-1 min-w-0">
-        <div id="gameTitle" class="font-disp font-bold truncate">Game</div>
-        <div id="gameSub" class="text-[11px]" style="color:var(--mut)">—</div>
-      </div>
-      <button onclick="sendPause()" class="btn btn-s px-3 py-2 text-xs">⏸ Pause</button>
-      <button onclick="rematch()" class="btn btn-s px-3 py-2 text-xs">🔁 Rematch</button>
-    </div>
-    <div id="gameScore" class="grid grid-cols-3 gap-2 mb-3 text-center"></div>
-    <div id="gameStage" class="card p-3 relative" style="min-height:420px"></div>
-    <div id="gameMsg" class="text-center font-bold mt-3 text-sm" style="color:var(--acc2)"></div>
-    <div id="gameControls" class="mt-3"></div>
-  </section>
-</main>
-
-<!-- BOTTOM NAV -->
-<nav class="fixed bottom-0 left-0 right-0 z-40 border-t safe-b" style="background:rgba(20,18,16,.95);backdrop-filter:blur(12px);border-color:var(--line)">
-  <div class="max-w-3xl mx-auto flex px-2 py-1.5 gap-1">
-    <div class="navbtn on" data-v="home" onclick="showView('home')"><span class="ni">🏠</span>Home</div>
-    <div class="navbtn" data-v="games" onclick="showView('games')"><span class="ni">🎮</span>Games</div>
-    <div class="navbtn relative" data-v="chat" onclick="showView('chat')"><span class="ni">💬</span>Chat<span id="chatBadge" class="hidden absolute top-0 right-2 w-5 h-5 rounded-full text-[10px] grid place-items-center text-white font-bold" style="background:var(--acc)">0</span></div>
-    <div class="navbtn" data-v="stats" onclick="showView('stats')"><span class="ni">📊</span>Stats</div>
-    <div class="navbtn" data-v="settings" onclick="showView('settings')"><span class="ni">⚙️</span>Settings</div>
-  </div>
-</nav>
-
-<!-- MODALS -->
-<div id="modalWrap" class="hidden fixed inset-0 z-50 grid place-items-center p-4" style="background:rgba(0,0,0,.7)">
-  <div id="modalCard" class="card w-full max-w-md p-5 anim-pop" style="max-height:88vh;overflow-y:auto"></div>
-</div>
-
-<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] px-4 py-2.5 rounded-full text-sm font-bold text-white shadow-xl" style="background:#1D1A17;border:1px solid var(--line)"></div>
-<div id="imgViewer" class="hidden fixed inset-0 z-[70] grid place-items-center p-4" style="background:rgba(0,0,0,.92)" onclick="this.classList.add('hidden')">
-  <img id="viewerImg" class="max-w-full max-h-[80vh] rounded-2xl">
-  <a id="viewerSave" download="duo-arcade.jpg" class="btn btn-p px-5 py-2.5 text-sm absolute bottom-8">💾 Save image</a>
-</div>
-
-<script>
-/* ============ STORAGE ============ */
-const LS={get(k,d){try{const v=localStorage.getItem('duo2_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('duo2_'+k,JSON.stringify(v))}catch(e){}}};
-const AVATARS=['🦊','🐼','🦁','🐯','🐸','🐙','🦄','🐺','🦉','🐳','🍕','🚀','🎸','👾','🌟','🔥'];
-const ACCENTS=['#FF5A3C','#FFB020','#2DD4BF','#4ADE80','#F472B6','#A78BFA','#60A5FA','#F87171'];
-let profile=LS.get('profile',{name:'Player',avatar:'🦊',color:'#FF5A3C',emoji:'🎮'});
-let stats=LS.get('stats',{played:0,won:0,lost:0,drawn:0,streak:0,best:0,fav:'',perGame:{}});
-let history=LS.get('history',[]);
-let ach=LS.get('ach',[]);
-let settings=LS.get('settings',{sfx:true,music:false,vib:true,chatN:true,reduce:false,light:false,vol:80,muted:false});
-let session={me:0,opp:0,draw:0};
-let unread=0;
-
-/* ============ AUDIO ============ */
-let AC=null,musicTimer=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
-function beep(f,d,type='sine',v=.15){if(!settings.sfx||settings.muted)return;const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.value=v*(settings.vol/100);o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.stop(c.currentTime+d)}
-function sfx(name){if(settings.muted)return;const m={click:()=>beep(600,.07,'square',.08),join:()=>{beep(523,.12);setTimeout(()=>beep(784,.15),110)},win:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.16),i*110))},lose:()=>{[400,300,200].forEach((f,i)=>setTimeout(()=>beep(f,.2,'sawtooth',.1),i*130))},hit:()=>beep(220,.08,'square',.15),pop:()=>beep(880,.06,'sine',.12),count:()=>beep(440,.1,'square',.1),chat:()=>beep(990,.08,'sine',.1),ach:()=>{[784,988,1318].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.15),i*100))}};(m[name]||m.click)()}
-function vib(p=60){if(settings.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
-function toggleMute(){settings.muted=!settings.muted;LS.set('settings',settings);syncMute()}
-function syncMute(){document.getElementById('muteBtn').textContent=settings.muted?'🔇':'🔊'}
-
-/* ============ HELPERS ============ */
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(msg,ms=2600){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),ms)}
-function confetti(){if(settings.reduce)return;const cols=['#FF5A3C','#FFB020','#2DD4BF','#4ADE80','#F472B6'];for(let i=0;i<36;i++){const d=document.createElement('div');d.className='confetti-p';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];d.style.animationDelay=(Math.random()*.5)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
-function floatReact(e){const d=document.createElement('div');d.className='reaction-float';d.textContent=e;d.style.left=(20+Math.random()*60)+'vw';document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
-function showView(v){['home','games','chat','stats','settings','game'].forEach(x=>$('view-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='chat'){unread=0;syncBadge()}if(v==='stats')renderStats();if(v==='games')renderGames();window.scrollTo({top:0})}
-function syncBadge(){const b=$('chatBadge');b.classList.toggle('hidden',unread===0);b.textContent=unread>9?'9+':unread}
-function syncProfileUI(){$('meAvatar').textContent=profile.avatar;$('meAvatar').style.borderColor=profile.color;$('meAvatar').style.background=profile.color+'33';$('meName').textContent=profile.name;$('sbMe').textContent=session.me;$('sbOpp').textContent=session.opp;$('sbDraw').textContent=session.draw}
-function saveSettings(){settings.sfx=$('setSfx').checked;settings.music=$('setMusic').checked;settings.vib=$('setVib').checked;settings.chatN=$('setChatN').checked;settings.reduce=$('setReduce').checked;settings.light=$('setLight').checked;settings.vol=+$('setVol').value;LS.set('settings',settings);applySettings()}
-function applySettings(){document.body.classList.toggle('light',settings.light);$('setSfx').checked=settings.sfx;$('setMusic').checked=settings.music;$('setVib').checked=settings.vib;$('setChatN').checked=settings.chatN;$('setReduce').checked=settings.reduce;$('setLight').checked=settings.light;$('setVol').value=settings.vol;syncMute()}
-function loadSettingsUI(){applySettings()}
-
-/* ============ PEER / CONNECTION ============ */
-let peer=null,conn=null,roomCode='',isHost=false,connState='idle',seq=0,pingTimer=null,lastPong=0,reconnectTries=0,oppProfile=null,gameId=null,gameReady={me:false,opp:false};
-const PREFIX='duoarcade2-';
-function setConnState(s,txt){connState=s;$('connDot').style.background={idle:'#F87171',creating:'#FFB020',waiting:'#FFB020',connecting:'#FFB020',connected:'#4ADE80',reconnecting:'#FFB020',failed:'#F87171',left:'#F87171'}[s]||'#F87171';$('connDot').classList.toggle('pulse-dot',s==='creating'||s==='waiting'||s==='connecting'||s==='reconnecting');$('connTxt').textContent=txt||s;$('connStateTxt').textContent={creating:'⏳ Creating room…',waiting:'⏳ Waiting for opponent…',connecting:'🔗 Connecting…',connected:'✅ Connected! Pick a game.',reconnecting:'🔄 Reconnecting…',failed:'❌ Connection failed',left:'🚪 Opponent left'}[s]||txt||s}
-function genCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
-function inviteURL(){return location.origin+location.pathname+'?room='+roomCode}
-function createRoom(){if(peer){toast('Already in a room');return}roomCode=genCode();isHost=true;setConnState('creating');sfx('click');peer=new Peer(PREFIX+roomCode,{debug:0});peer.on('open',()=>{setConnState('waiting');showRoomInfo();toast('Room '+roomCode+' created')});peer.on('connection',c=>{if(conn){c.close();return}attachConn(c)});peer.on('error',e=>{if(e.type==='unavailable-id'){toast('Code busy, retrying…');roomCode=genCode();peer.destroy();peer=null;setTimeout(createRoom,600)}else{setConnState('failed');toast('Peer error: '+e.type)}})}
-function joinRoom(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){toast('Enter a valid code');return}if(peer){toast('Already in a room');return}roomCode=code;isHost=false;setConnState('connecting');peer=new Peer({debug:0});peer.on('open',()=>{const c=peer.connect(PREFIX+roomCode,{reliable:true});attachConn(c)});peer.on('error',e=>{setConnState('failed');toast('Could not reach room. Check code & connection.')})}
-function attachConn(c){conn=c;conn.on('open',()=>{setConnState('connected');sfx('join');vib(80);send({t:'hello',profile});startPing();toast('Connected! 🎉')});conn.on('data',onData);conn.on('close',onConnLost);conn.on('error',onConnLost)}
-function send(obj){if(!conn||!conn.open)return;try{conn.send({...obj,seq:++seq})}catch(e){}}
-function onConnLost(){clearInterval(pingTimer);if(connState==='left')return;setConnState('reconnecting');toast('Connection lost — reconnecting…');scheduleReconnect()}
-function scheduleReconnect(){reconnectTries++;const wait=Math.min(1000*Math.pow(2,reconnectTries),15000);setTimeout(()=>{if(!peer||connState==='left')return;if(isHost){setConnState('waiting');toast('Still waiting for opponent…')}else{try{const c=peer.connect(PREFIX+roomCode,{reliable:true});attachConn(c)}catch(e){scheduleReconnect()}}},wait)}
-function startPing(){lastPong=Date.now();clearInterval(pingTimer);pingTimer=setInterval(()=>{if(!conn||!conn.open){onConnLost();return}send({t:'ping',ts:Date.now()});if(Date.now()-lastPong>20000){onConnLost()}},5000)}
-function leaveRoom(manual){clearInterval(pingTimer);try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}peer=null;conn=null;roomCode='';oppProfile=null;gameId=null;destroyGame();setConnState('idle','Offline');$('roomInfo').classList.add('hidden');$('lobbyActions').querySelector('.grid').classList.remove('hidden');$('oppAvatar').textContent='?';$('oppName').textContent='Waiting…';$('oppSub').textContent='Guest slot empty';$('oppStatus').textContent='Share invite to play →';if(manual)toast('Left room')}
-function showRoomInfo(){$('roomInfo').classList.remove('hidden');$('roomCodeTxt').textContent=roomCode;$('qrBox').innerHTML='';try{new QRCode($('qrBox'),{text:inviteURL(),width:80,height:80,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qrBox').textContent='QR'}}
-function copyInvite(){const u=inviteURL();if(navigator.share){navigator.share({title:'Duo Arcade 2',text:'Join my room '+roomCode,u}).catch(()=>{})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(()=>toast('Link copied! 📋'))}else{prompt('Copy invite link:',u)}}
-function openConnect(){openModal(`<h3 class="font-disp font-bold text-xl mb-1">Join a room</h3><p class="text-sm mb-3" style="color:var(--mut)">Enter the 6-letter code from your partner's screen.</p><input id="codeIn" maxlength="6" placeholder="e.g. KX7P2Q" class="w-full rounded-xl px-4 py-3.5 text-center font-disp font-bold text-2xl tracking-[.3em] border uppercase" style="background:var(--bg);border-color:var(--line);color:var(--ink)"><button onclick="joinRoom(document.getElementById('codeIn').value);closeModal()" class="btn btn-p w-full py-3.5 mt-3">🔗 Connect</button><button onclick="closeModal()" class="btn btn-s w-full py-3 mt-2">Cancel</button>`);setTimeout(()=>{const i=$('codeIn');i&&i.focus()},100)}
-
-/* ============ MODAL ============ */
-function openModal(html){$('modalCard').innerHTML=html;$('modalWrap').classList.remove('hidden')}
-function closeModal(){$('modalWrap').classList.add('hidden')}
-$('modalWrap').addEventListener('click',e=>{if(e.target.id==='modalWrap')closeModal()});
-
-/* ============ PROFILE ============ */
-function openProfile(){openModal(`<h3 class="font-disp font-bold text-xl mb-3">Your profile</h3><label class="text-xs font-bold" style="color:var(--mut)">NICKNAME</label><input id="pfName" value="${esc(profile.name)}" maxlength="16" class="w-full rounded-xl px-4 py-3 mt-1 border" style="background:var(--bg);border-color:var(--line);color:var(--ink)"><label class="text-xs font-bold block mt-4" style="color:var(--mut)">AVATAR</label><div class="grid grid-cols-8 gap-2 mt-1" id="pfAv">${AVATARS.map(a=>`<button onclick="pickAv('${a}')" class="w-10 h-10 rounded-xl text-xl" style="background:${profile.avatar===a?'var(--acc)':'var(--card2)'}">${a}</button>`).join('')}</div><label class="text-xs font-bold block mt-4" style="color:var(--mut)">ACCENT COLOR</label><div class="flex gap-2 mt-1 flex-wrap">${ACCENTS.map(c=>`<button onclick="pickColor('${c}')" class="w-9 h-9 rounded-full" style="background:${c};${profile.color===c?'outline:3px solid #fff;outline-offset:2px':''}"></button>`).join('')}</div><label class="text-xs font-bold block mt-4" style="color:var(--mut)">STATUS EMOJI</label><input id="pfEmoji" value="${esc(profile.emoji)}" maxlength="4" class="w-full rounded-xl px-4 py-3 mt-1 border" style="background:var(--bg);border-color:var(--line);color:var(--ink)"><button onclick="saveProfile()" class="btn btn-p w-full py-3.5 mt-5">💾 Save profile</button>`)}
-function pickAv(a){profile.avatar=a;openProfile()}
-function pickColor(c){profile.color=c;openProfile()}
-function saveProfile(){profile.name=($('pfName').value||'Player').slice(0,16);profile.emoji=($('pfEmoji').value||'🎮').slice(0,4);LS.set('profile',profile);syncProfileUI();closeModal();send({t:'hello',profile});toast('Profile saved ✓');sfx('pop')}
-
-/* ============ CHAT ============ */
-function sendChat(){const v=$('chatInput').value.trim();if(!v)return;if(!conn||!conn.open){toast('Connect first — create or join a room');return}$('chatInput').value='';addChat('me',v);send({t:'chat',text:v.slice(0,500)});sfx('chat')}
-function quickReact(e){if(!conn||!conn.open){toast('Connect first');return}send({t:'react',e});floatReact(e)}
-function addChat(who,text,img){const list=$('chatList');if(who==='sys'){const d=document.createElement('div');d.className='text-center text-xs font-bold py-2 px-3 rounded-xl';d.style.cssText='background:var(--card2);color:var(--mut)';d.textContent=text;list.appendChild(d);return}const me=who==='me';const d=document.createElement('div');d.className='flex '+(me?'justify-end':'justify-start');const name=me?profile.name:(oppProfile?oppProfile.name:'Opponent');const av=me?profile.avatar:(oppProfile?oppProfile.avatar:'👾');const col=me?profile.color:(oppProfile?oppProfile.color:'#2DD4BF');d.innerHTML=`<div class="max-w-[80%]"><div class="flex items-center gap-1.5 mb-1 ${me?'flex-row-reverse':''}"><span class="w-6 h-6 rounded-lg grid place-items-center text-sm" style="background:${col}33">${av}</span><span class="text-[11px] font-bold" style="color:var(--mut)">${esc(name)} · ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div><div class="rounded-2xl px-3.5 py-2.5 text-sm" style="background:${me?'var(--acc)':'var(--card2)'};color:#fff;border-radius:${me?'18px 18px 4px 18px':'18px 18px 18px 4px'}">${img?`<img src="${img}" class="rounded-xl max-w-full cursor-pointer" onclick="viewImg('${img.slice(0,60)}…')">`:esc(text)}</div></div>`;if(img){const im=d.querySelector('img');im.onclick=()=>{$('viewerImg').src=img;$('viewerSave').href=img;$('imgViewer').classList.remove('hidden')}}list.appendChild(d);list.scrollTop=list.scrollHeight}
-function viewImg(src){$('viewerImg').src=src;$('viewerSave').href=src;$('imgViewer').classList.remove('hidden')}
-function pickImage(input){const f=input.files[0];if(!f)return;if(!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type)){toast('Only JPG/PNG/WebP/GIF allowed');return}if(f.size>5*1024*1024){toast('Image too large (max 5MB)');return}const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');const sc=Math.min(1,800/img.width);cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);const url=cv.toDataURL('image/jpeg',.72);addChat('me','',url);send({t:'img',data:url});toast('Image sent 🖼️')};img.src=r.result};r.readAsDataURL(f);input.value=''}
-function onChatMsg(d){addChat('opp',d.text);if(settings.chatN){sfx('chat');vib(40)}if(document.getElementById('view-chat').classList.contains('hidden')){unread++;syncBadge()}}
-
-/* ============ MESSAGE ROUTER ============ */
-function onData(d){if(!d||typeof d!=='object')return;if(d.t==='ping'){lastPong=Date.now();send({t:'pong'});return}if(d.t==='pong'){lastPong=Date.now();return}if(d.t==='hello'){oppProfile=d.profile;syncOppUI();send({t:'hello',profile});return}if(d.t==='chat'){onChatMsg(d);return}if(d.t==='img'){addChat('opp','',d.data);return}if(d.t==='react'){floatReact(d.e);return}if(d.t==='typing'){$('typingRow').classList.toggle('hidden',!d.on);return}if(d.t==='invite'){showInvite(d);return}if(d.t==='inviteRes'){onInviteRes(d);return}if(d.t==='ready'){gameReady.opp=true;updateReady();return}if(d.t==='game'){routeGame(d);return}if(d.t==='pause'){toast('⏸ Opponent paused');return}if(d.t==='leave'){setConnState('left');toast('Opponent left the room');oppProfile=null;syncOppUI();return}if(d.t==='bye'){setConnState('left');return}}
-function syncOppUI(){if(oppProfile){$('oppAvatar').textContent=oppProfile.avatar;$('oppAvatar').style.borderColor=oppProfile.color;$('oppAvatar').style.background=oppProfile.color+'33';$('oppName').textContent=oppProfile.name;$('oppSub').textContent=(oppProfile.emoji||'')+' Guest · Connected';$('oppStatus').textContent='✅ Connected — pick a game!';$('oppStatus').style.color='var(--green)'}else{$('oppAvatar').textContent='?';$('oppName').textContent='Waiting…';$('oppSub').textContent='Guest slot empty';$('oppStatus').textContent='Share invite to play →';$('oppStatus').style.color='var(--mut)'}}
-
-/* ============ GAMES DATA ============ */
-const GAMES=[
-{id:'pong',icon:'🏓',title:'Pong',desc:'Classic paddle duel. First to 7 wins.',cat:'Classic',dur:'2 min',diff:'Easy',color:'#FF5A3C'},
-{id:'ttt',icon:'❌',title:'Tic-Tac-Toe',desc:'Three in a row. Simple, tense, rematchable.',cat:'Classic',dur:'1 min',diff:'Easy',color:'#FFB020'},
-{id:'four',icon:'🔴',title:'Four in a Row',desc:'Drop discs, connect four. 7×6 board.',cat:'Strategy',dur:'3 min',diff:'Medium',color:'#2DD4BF'},
-{id:'tap',icon:'⚡',title:'Quick Tap',desc:'Reaction duel. Best of five. No false starts!',cat:'Reaction',dur:'1 min',diff:'Easy',color:'#F472B6'},
-{id:'archers',icon:'🏹',title:'Archers',desc:'Wind, angle & power. One arrow each turn.',cat:'Competitive',dur:'3 min',diff:'Medium',color:'#4ADE80'},
-{id:'hockey',icon:'🏒',title:'Air Hockey',desc:'Drag your paddle, smash the puck in.',cat:'Competitive',dur:'2 min',diff:'Medium',color:'#60A5FA'},
-{id:'tank',icon:'🛡️',title:'Tank Duel',desc:'Destructible terrain. Angle, power, fire.',cat:'Strategy',dur:'4 min',diff:'Hard',color:'#A78BFA'},
-{id:'battleship',icon:'🚢',title:'Battleship',desc:'Hide your fleet. Hunt theirs. 10×10 seas.',cat:'Strategy',dur:'5 min',diff:'Hard',color:'#38BDF8'},
-{id:'dots',icon:'🔲',title:'Dots & Boxes',desc:'Claim boxes, earn extra turns. 4×4 grid.',cat:'Puzzle',dur:'3 min',diff:'Medium',color:'#FBBF24'},
-{id:'memory',icon:'🃏',title:'Memory Pairs',desc:'Shared deck. Flip, match, outscore.',cat:'Puzzle',dur:'3 min',diff:'Easy',color:'#34D399'},
-{id:'draw',icon:'🎨',title:'Draw & Guess',desc:'Draw it, guess it. 60 seconds per round.',cat:'Casual',dur:'2 min',diff:'Easy',color:'#FB7185'},
-];
-let activeCat='All';
-function renderGames(){const q=($('gameSearch').value||'').toLowerCase();const cats=['All','Classic','Strategy','Competitive','Casual','Puzzle','Reaction'];$('catRow').innerHTML=cats.map(c=>`<button onclick="activeCat='${c}';renderGames()" class="chip shrink-0" style="background:${activeCat===c?'var(--acc)':'var(--card2)'};color:${activeCat===c?'#fff':'var(--mut)'}">${c}</button>`).join('');const list=GAMES.filter(g=>(activeCat==='All'||g.cat===activeCat)&&(g.title.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)));$('gamesGrid').innerHTML=list.map(g=>`<div class="game-card card p-4" onclick="pickGame('${g.id}')"><div class="w-14 h-14 rounded-2xl grid place-items-center text-3xl mb-2.5" style="background:${g.color}22;border:1px solid ${g.color}55">${g.icon}</div><div class="font-disp font-bold">${g.title}</div><div class="text-xs mt-.5" style="color:var(--mut)">${g.desc}</div><div class="flex gap-1.5 mt-2.5 flex-wrap"><span class="chip" style="background:var(--card2);color:var(--mut)">${g.cat}</span><span class="chip" style="background:var(--card2);color:var(--mut)">⏱ ${g.dur}</span><span class="chip" style="background:var(--card2);color:var(--mut)">${g.diff}</span></div><button class="btn btn-p w-full py-2.5 mt-3 text-sm">▶ Play</button></div>`).join('')||'<p class="text-sm col-span-2" style="color:var(--mut)">No games found.</p>'}
-function renderQuick(){$('quickRow').innerHTML=GAMES.slice(0,6).map(g=>`<div class="game-card card p-3 text-center" onclick="pickGame('${g.id}')"><div class="text-3xl">${g.icon}</div><div class="font-bold text-xs mt-1">${g.title}</div></div>`).join('');const rec=[...new Set(history.map(h=>h.game))].slice(0,5);$('recentRow').innerHTML=rec.length?rec.map(id=>{const g=GAMES.find(x=>x.id===id);return g?`<div class="game-card card p-3 text-center shrink-0 w-24" onclick="pickGame('${g.id}')"><div class="text-2xl">${g.icon}</div><div class="font-bold text-[11px] mt-1 truncate">${g.title}</div></div>`:''}).join(''):'<p class="text-sm" style="color:var(--mut)">Play a game to see it here.</p>';renderAchPreview()}
-function randomGame(){pickGame(GAMES[Math.floor(Math.random()*GAMES.length)].id)}
-function pickGame(id){sfx('click');if(!conn||!conn.open){toast('Connect first — create or join a room');return}send({t:'invite',game:id,from:profile.name})}
-function showInvite(d){const g=GAMES.find(x=>x.id===d.game);if(!g)return;sfx('join');vib(100);openModal(`<div class="text-center"><div class="text-6xl anim-pop">${g.icon}</div><h3 class="font-disp font-bold text-2xl mt-2">${g.title}</h3><p class="text-sm" style="color:var(--mut)">${esc(d.from)} invited you · ${g.desc}</p><div class="grid grid-cols-2 gap-2 mt-5"><button onclick="acceptInvite('${g.id}')" class="btn btn-p py-3.5">✅ Accept</button><button onclick="declineInvite()" class="btn btn-s py-3.5">❌ Decline</button></div></div>`)}
-function acceptInvite(id){closeModal();send({t:'inviteRes',ok:true,game:id});startGame(id)}
-function declineInvite(){closeModal();send({t:'inviteRes',ok:false});toast('Invite declined')}
-function onInviteRes(d){if(d.ok){toast('Opponent accepted! 🎉');startGame(d.game)}else toast('Opponent declined')}
-function startGame(id){gameId=id;gameReady={me:true,opp:false};const g=GAMES.find(x=>x.id===id);$('gameTitle').textContent=g.icon+' '+g.title;$('gameSub').textContent=g.desc;showView('game');send({t:'ready'});initGame(id);updateReady()}
-function updateReady(){$('gameMsg').textContent=gameReady.opp?'✅ Both ready — starting!':'⏳ Waiting for opponent to be ready…';if(gameReady.me&&gameReady.opp){setTimeout(()=>{if(GAME_IMPL[gameId]&&GAME_IMPL[gameId].begin)GAME_IMPL[gameId].begin()},600)}}
-function exitGame(){send({t:'game',game:gameId,act:'exit'});destroyGame();gameId=null;showView('home')}
-function sendPause(){send({t:'pause'});toast('Paused (sent to opponent)')}
-function rematch(){if(!gameId)return;send({t:'game',game:gameId,act:'rematch'});initGame(gameId);toast('Rematch started 🔁')}
-function routeGame(d){if(d.game!==gameId)return;if(d.act==='exit'){destroyGame();gameId=null;showView('home');toast('Opponent returned to lobby');return}if(d.act==='rematch'){initGame(gameId);return}if(GAME_IMPL[gameId]&&GAME_IMPL[gameId].onMsg)GAME_IMPL[gameId].onMsg(d)}
-function gsend(act,data){send({t:'game',game:gameId,act,data})}
-function setScore(me,opp){$('gameScore').innerHTML=`<div class="card py-2"><div class="font-disp font-bold text-xl" style="color:var(--acc)">${me}</div><div class="text-[10px] font-bold" style="color:var(--mut)">YOU</div></div><div class="card py-2"><div class="font-disp font-bold text-xl">${$('gameTitle').textContent.split(' ')[1]||'VS'}</div><div class="text-[10px] font-bold" style="color:var(--mut)">MATCH</div></div><div class="card py-2"><div class="font-disp font-bold text-xl" style="color:var(--teal)">${opp}</div><div class="text-[10px] font-bold" style="color:var(--mut)">OPPONENT</div></div>`}
-function finishMatch(result,scoreTxt){/* result: 'win'|'lose'|'draw' */
-  stats.played++;const g=GAMES.find(x=>x.id===gameId);stats.perGame[gameId]=(stats.perGame[gameId]||0)+1;if(stats.perGame[gameId]>=(stats.favN||0)){stats.fav=gameId;stats.favN=stats.perGame[gameId]}
-  if(result==='win'){stats.won++;stats.streak++;stats.best=Math.max(stats.best,stats.streak);session.me++;sfx('win');confetti();vib([80,60,120])}
-  else if(result==='lose'){stats.lost++;stats.streak=0;session.opp++;sfx('lose');vib(120)}
-  else{stats.drawn++;session.draw++;sfx('pop')}
-  history.unshift({game:gameId,title:g?g.title:gameId,result,score:scoreTxt,date:new Date().toLocaleDateString(),time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});history=history.slice(0,40);
-  LS.set('stats',stats);LS.set('history',history);syncProfileUI();renderQuick();checkAch();
-  $('gameMsg').textContent=result==='win'?'🏆 You win! '+scoreTxt:result==='lose'?'😢 You lose. '+scoreTxt:'🤝 Draw. '+scoreTxt;
-  toast(result==='win'?'🏆 Victory!':result==='lose'?'Defeat':'Draw',3000);
-}
-const ACHS=[{id:'first',icon:'🎉',name:'First Victory',desc:'Win your first match',test:()=>stats.won>=1},{id:'beginner',icon:'🎮',name:'Arcade Beginner',desc:'Play 5 matches',test:()=>stats.played>=5},{id:'ten',icon:'🔟',name:'Ten Matches',desc:'Play 10 matches',test:()=>stats.played>=10},{id:'streak3',icon:'🔥',name:'Winning Streak',desc:'Win 3 in a row',test:()=>stats.best>=3},{id:'streak5',icon:'⚡',name:'On Fire',desc:'Win 5 in a row',test:()=>stats.best>=5},{id:'explorer',icon:'🧭',name:'Game Explorer',desc:'Play 5 different games',test:()=>Object.keys(stats.perGame).length>=5},{id:'pong',icon:'🏓',name:'Pong Champion',desc:'Win a Pong match',test:()=>history.some(h=>h.game==='pong'&&h.result==='win')},{id:'react',icon:'🚀',name:'Perfect Reaction',desc:'Win a Quick Tap match',test:()=>history.some(h=>h.game==='tap'&&h.result==='win')}];
-function checkAch(){ACHS.forEach(a=>{if(!ach.includes(a.id)&&a.test()){ach.push(a.id);LS.set('ach',ach);sfx('ach');toast('🏆 Achievement: '+a.name,3500);renderAchPreview()}})}
-function renderAchPreview(){$('achRow').innerHTML=ACHS.map(a=>{const un=ach.includes(a.id);return `<div class="card p-2.5 text-center" style="opacity:${un?1:.45}"><div class="text-2xl">${un?a.icon:'🔒'}</div><div class="text-[10px] font-bold mt-1 leading-tight">${a.name}</div></div>`}).join('')}
-function renderStats(){const wp=stats.played?Math.round(stats.won/stats.played*100):0;const fav=GAMES.find(g=>g.id===stats.fav);$('statGrid').innerHTML=[['Played',stats.played],['Won',stats.won],['Lost',stats.lost],['Draws',stats.drawn],['Win %',wp+'%'],['Streak','🔥 '+stats.streak],['Best streak','⭐ '+stats.best],['Favorite',fav?fav.icon+' '+fav.title:'—'],['Achievements',ach.length+'/'+ACHS.length]].map(([k,v])=>`<div class="card p-3 text-center"><div class="font-disp font-bold text-lg">${v}</div><div class="text-[10px] font-bold" style="color:var(--mut)">${k}</div></div>`).join('');$('historyList').innerHTML=history.length?history.map(h=>`<div class="card p-3 flex items-center gap-3"><span class="text-2xl">${(GAMES.find(g=>g.id===h.game)||{}).icon||'🎮'}</span><div class="flex-1 min-w-0"><div class="font-bold text-sm">${esc(h.title)} <span class="text-xs" style="color:${h.result==='win'?'var(--green)':h.result==='lose'?'var(--red)':'var(--mut)'}">${h.result==='win'?'🏆 Win':h.result==='lose'?'😢 Loss':'🤝 Draw'}</span></div><div class="text-xs" style="color:var(--mut)">${esc(h.score||'')} · ${h.date} ${h.time||''}</div></div></div>`).join(''):'<p class="text-sm" style="color:var(--mut)">No matches yet. Play your first game!</p>'}
-function clearHistory(){history=[];LS.set('history',history);renderStats();toast('History cleared')}
-function clearStats(){stats={played:0,won:0,lost:0,drawn:0,streak:0,best:0,fav:'',perGame:{}};LS.set('stats',stats);renderStats();toast('Statistics cleared')}
-function clearAchievements(){ach=[];LS.set('ach',ach);renderAchPreview();toast('Achievements reset')}
-
-/* ============ GAME ENGINE ============ */
-let GAME_IMPL={},currentCleanup=null;
-function initGame(id){destroyGame();const st=$('gameStage');st.innerHTML='';$('gameControls').innerHTML='';$('gameMsg').textContent='';if(GAME_IMPL[id]&&GAME_IMPL[id].init)GAME_IMPL[id].init(st);if(GAME_IMPL[id]&&GAME_IMPL[id].begin)GAME_IMPL[id].begin()}
-function destroyGame(){if(currentCleanup){try{currentCleanup()}catch(e){}currentCleanup=null}}
-
-/* ---- PONG (host-authoritative) ---- */
-GAME_IMPL.pong={init(st){const W=360,H=440;st.innerHTML=`<canvas id="pgC" width="${W}" height="${H}" class="w-full rounded-xl" style="background:#0F0D0B"></canvas><p class="text-xs text-center mt-2" style="color:var(--mut)">Drag to move your paddle (bottom). First to 7.</p>`;const cv=$('pgC'),ctx=cv.getContext('2d');let raf,py=0,oy=0,ball={x:W/2,y:H/2,vx:3,vy:2},me=0,op=0,done=false;const host=isHost;function reset(dir){ball={x:W/2,y:H/2,vx:3*dir,vy:(Math.random()*2-1)*2}}function draw(){ctx.fillStyle='#0F0D0B';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#3A332B';ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#FF5A3C';ctx.fillRect(py, H-16, 80, 10);ctx.fillStyle='#2DD4BF';ctx.fillRect(oy, 6, 80, 10);ctx.fillStyle='#FFB020';ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,7);ctx.fill();ctx.fillStyle='#FFF7ED';ctx.font='bold 20px Space Grotesk';ctx.textAlign='center';ctx.fillText(me+' — '+op,W/2,28)}function loop(){if(host){ball.x+=ball.vx;ball.y+=ball.vy;if(ball.x<7||ball.x>W-7)ball.vx*=-1;if(ball.y<16&&ball.x>oy&&ball.x<oy+80){ball.vy=Math.abs(ball.vy)*1.03;ball.vx+=(Math.random()-.5)}if(ball.y>H-26&&ball.x>py&&ball.x<py+80){ball.vy=-Math.abs(ball.vy)*1.03}if(ball.y<0){me++;reset(1);gsend('score',{me,op})}if(ball.y>H){op++;reset(-1);gsend('score',{me,op})}gsend('state',{py,oy,ball})}draw();raf=requestAnimationFrame(loop)}function move(e){const r=cv.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;py=Math.max(0,Math.min(W-80,x-40));if(host)gsend('paddle',py);else gsend('paddle',py)}cv.addEventListener('touchmove',e=>{e.preventDefault();move(e)},{passive:false});cv.addEventListener('mousedown',move);setScore(0,0);currentCleanup=()=>cancelAnimationFrame(raf);this._loop=loop;this._draw=draw;this._set=(s)=>{py=s.py;oy=s.oy;ball=s.ball};this._score=(s)=>{me=s.me;op=s.op;setScore(me,op);if(me>=7&&!done){done=true;finishMatch('win',me+'–'+op)}if(op>=7&&!done){done=true;finishMatch('lose',me+'–'+op)}};this._paddle=(p)=>{if(host)oy=p};loop()},begin(){},onMsg(d){if(d.act==='state')this._set(d.data);if(d.act==='score')this._score(d.data);if(d.act==='paddle')this._paddle(d.data)}};
-
-/* ---- TIC-TAC-TOE ---- */
-GAME_IMPL.ttt={init(st){let b=Array(9).fill(''),turn='X',done=false;const myMark=isHost?'X':'O';st.innerHTML=`<div id="tttB" class="grid grid-cols-3 gap-2 max-w-[320px] mx-auto"></div><p class="text-center text-sm font-bold mt-3" id="tttT"></p>`;const B=$('tttB'),T=$('tttT');function win(){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const l of L){if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}return b.every(x=>x)?'D':null}function render(){B.innerHTML=b.map((c,i)=>`<button class="ttt-cell aspect-square rounded-2xl text-4xl font-bold" style="background:var(--card2);color:${c==='X'?'var(--acc)':'var(--teal)'}" onclick="TTT.move(${i})">${c}</button>`).join('');T.textContent=done?'Game over':(turn===myMark?'Your turn ('+myMark+')':'Opponent\'s turn ('+(turn==='X'?'X':'O')+')')}window.TTT={move(i){if(done||b[i]||turn!==myMark)return;b[i]=myMark;gsend('move',{i,b});after()},apply(d){b=d.b;after()},after(){const w=win();render();if(w){done=true;render();if(w==='D')finishMatch('draw','Draw');else finishMatch(w===myMark?'win':'lose',w+' wins')}else{turn=turn==='X'?'O':'X';render()}}};render();currentCleanup=()=>{delete window.TTT}},begin(){},onMsg(d){if(d.act==='move')window.TTT.apply(d.data)}};
-
-/* ---- FOUR IN A ROW ---- */
-GAME_IMPL.four={init(st){let b=Array(42).fill(''),turn='R',done=false;const myC=isHost?'R':'Y';st.innerHTML=`<div id="fibB" class="grid grid-cols-7 gap-1.5 max-w-[340px] mx-auto"></div><p class="text-center text-sm font-bold mt-3" id="fibT"></p>`;const B=$('fibB'),T=$('fibT');function win(){const dirs=[[1,0],[0,1],[1,1],[1,-1]];for(let r=0;r<6;r++)for(let c=0;c<7;c++){const v=b[r*7+c];if(!v)continue;for(const[dc,dr]of dirs){let n=1;for(let k=1;k<4;k++){const cc=c+dc*k,rr=r+dr*k;if(cc<0||cc>6||rr<0||rr>5||b[rr*7+cc]!==v)break;n++}if(n>=4)return v}}return b.every(x=>x)?'D':null}function render(){B.innerHTML=b.map((c,i)=>`<button class="fib-cell aspect-square rounded-full text-xl" style="background:${c==='R'?'#FF5A3C':c==='Y'?'#FFB020':'var(--card2)'}" onclick="FIB.move(${i%7})">${c?'●':'○'}</button>`).join('');T.textContent=done?'Game over':(turn===myC?'Your turn — tap a column':'Opponent\'s turn…')}window.FIB={move(col){if(done||turn!==myC)return;for(let r=5;r>=0;r--){if(!b[r*7+col]){b[r*7+col]=myC;gsend('move',{b});after();return}}},apply(d){b=d.b;after()},after(){const w=win();render();if(w){done=true;render();if(w==='D')finishMatch('draw','Draw');else finishMatch(w===myC?'win':'lose','Four in a row')}else{turn=turn==='R'?'Y':'R';render()}}};render();currentCleanup=()=>{delete window.FIB}},begin(){},onMsg(d){if(d.act==='move')window.FIB.apply(d.data)}};
-
-/* ---- QUICK TAP ---- */
-GAME_IMPL.tap={init(st){let phase='wait',goAt=0,myT=0,opT=0,round=0,meW=0,opW=0;st.innerHTML=`<div class="text-center"><div id="tapBig" class="w-full h-56 rounded-3xl grid place-items-center font-disp font-bold text-3xl cursor-pointer select-none" style="background:var(--card2)">Tap to start round</div><div id="tapInfo" class="text-sm mt-3 font-bold" style="color:var(--mut)">Best of 5 · Wait for green!</div></div>`;const big=$('tapBig'),info=$('tapInfo');function setBig(t,bg){big.textContent=t;big.style.background=bg}big.onclick=()=>{if(phase==='wait'){phase='ready';setBig('Wait for green…','#FFB020');if(isHost){goAt=Date.now()+1500+Math.random()*2500;gsend('go',{goAt})}else{setBig('Waiting for host…','#FFB020')}}else if(phase==='ready'){setBig('❌ Too soon!','#F87171');phase='wait';gsend('false',{})}else if(phase==='go'){myT=Date.now()-goAt;phase='done';setBig(myT+' ms','#4ADE80');gsend('time',{t:myT});check()}};window.TAP={go(d){goAt=d.goAt;phase='ready';setBig('Wait for green…','#FFB020')},time(d){opT=d.t;check()},false(){opT=9999;check()},check(){if(phase!=='done'||!opT)return;round++;if(myT<opT)meW++;else if(opT<myT)opW++;info.textContent=`Round ${round}/5 · You ${meW} — ${opW} Opponent`;if(round>=5||meW>=3||opW>=3){finishMatch(meW>opW?'win':meW<opW?'lose':'draw',meW+'–'+opW);phase='wait';setBig('Match over — rematch!','var(--card2)')}else{phase='wait';setBig('Tap for next round','var(--card2)');opT=0;myT=0}}};setScore(0,0);currentCleanup=()=>{delete window.TAP}},begin(){},onMsg(d){if(d.act==='go')window.TAP.go(d.data);if(d.act==='time')window.TAP.time(d.data);if(d.act==='false')window.TAP.false()}};
-
-/* ---- ARCHERS ---- */
-GAME_IMPL.archers={init(st){let wind=0,myHP=100,opHP=100,turn=isHost,myAng=45,myPow=50,done=false;st.innerHTML=`<canvas id="arC" width="360" height="300" class="w-full rounded-xl" style="background:linear-gradient(#1D1A17,#2C2721)"></canvas><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-xs font-bold">Angle <span id="arA">45°</span><input id="arAng" type="range" min="10" max="80" value="45" class="w-full accent-[#FF5A3C]" oninput="document.getElementById('arA').textContent=this.value+'°'"></label><label class="text-xs font-bold">Power <span id="arP">50</span><input id="arPow" type="range" min="20" max="100" value="50" class="w-full accent-[#FF5A3C]" oninput="document.getElementById('arP').textContent=this.value"></label></div><button id="arFire" class="btn btn-p w-full py-3 mt-2">🏹 Fire arrow</button><p id="arInfo" class="text-center text-xs font-bold mt-2" style="color:var(--mut)"></p>`;const cv=$('arC'),ctx=cv.getContext('2d');function draw(arrow){ctx.clearRect(0,0,360,300);ctx.fillStyle='#3A332B';ctx.fillRect(0,260,360,40);ctx.font='30px serif';ctx.fillText('🏹',20,255);ctx.fillText('🎯',310,255);ctx.fillStyle='#FF5A3C';ctx.fillRect(20,260-myHP/100*60,14,myHP/100*60);ctx.fillStyle='#2DD4BF';ctx.fillRect(326,260-opHP/100*60,14,opHP/100*60);ctx.fillStyle='#FFF7ED';ctx.font='bold 12px Inter';ctx.fillText('You '+myHP,10,20);ctx.fillText('Opp '+opHP,290,20);ctx.fillText('Wind '+(wind>0?'→':'←')+Math.abs(wind),150,20);if(arrow){ctx.fillStyle='#FFB020';ctx.beginPath();ctx.arc(arrow.x,arrow.y,4,0,7);ctx.fill()}}function shoot(){if(done||!turn)return;const ang=+$('arAng').value,pow=+$('arPow').value;const rad=ang*Math.PI/180,vx=Math.cos(rad)*pow/8,vy=-Math.sin(rad)*pow/8;let x=40,y=240,vx2=vx,vy2=vy;const iv=setInterval(()=>{vy2+=.25;vx2+=wind*.02;x+=vx2;y+=vy2;draw({x,y});if(y>260){clearInterval(iv);const hit=Math.abs(x-330)<22;const dmg=hit?25+Math.floor(Math.random()*15):0;gsend('shot',{dmg,hit});resolve(dmg)}if(x>360||x<0){clearInterval(iv);gsend('shot',{dmg:0,hit:false});resolve(0)}},30);function resolve(dmg){if(dmg>0){opHP=Math.max(0,opHP-dmg);sfx('hit')}turn=false;wind=Math.floor(Math.random()*11-5);draw();upd();if(opHP<=0&&!done){done=true;finishMatch('win','Target down')}else if(myHP<=0&&!done){done=true;finishMatch('lose','Target down')}}}$('arFire').onclick=shoot;function upd(){$('arInfo').textContent=turn?'Your turn — aim & fire!':'Opponent is aiming…'}window.ARC={shot(d){if(d.dmg>0){myHP=Math.max(0,myHP-d.dmg);sfx('hit')}turn=true;wind=Math.floor(Math.random()*11-5);draw();upd();if(myHP<=0&&!done){done=true;finishMatch('lose','Target down')}else if(opHP<=0&&!done){done=true;finishMatch('win','Target down')}}};draw();upd();currentCleanup=()=>{delete window.ARC}},begin(){},onMsg(d){if(d.act==='shot')window.ARC.shot(d.data)}};
-
-/* ---- AIR HOCKEY ---- */
-GAME_IMPL.hockey={init(st){const W=340,H=440;st.innerHTML=`<canvas id="hkC" width="${W}" height="${H}" class="w-full rounded-xl" style="background:#0F0D0B"></canvas><p class="text-xs text-center mt-2" style="color:var(--mut)">Drag your paddle (bottom). First to 5.</p>`;const cv=$('hkC'),ctx=cv.getContext('2d');let raf,my={x:W/2,y:H-40},op={x:W/2,y:40},puck={x:W/2,y:H/2,vx:2,vy:2},me=0,opS=0,done=false;const host=isHost;function draw(){ctx.fillStyle='#0F0D0B';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#3A332B';ctx.strokeRect(4,4,W-8,H-8);ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();ctx.fillStyle='#FF5A3C';ctx.beginPath();ctx.arc(my.x,my.y,16,0,7);ctx.fill();ctx.fillStyle='#2DD4BF';ctx.beginPath();ctx.arc(op.x,op.y,16,0,7);ctx.fill();ctx.fillStyle='#FFB020';ctx.beginPath();ctx.arc(puck.x,puck.y,9,0,7);ctx.fill()}function loop(){if(host){puck.x+=puck.vx;puck.y+=puck.vy;if(puck.x<13||puck.x>W-13)puck.vx*=-1;if(puck.y<13||puck.y>H-13)puck.vy*=-1;[[my,1],[op,-1]].forEach(([p])=>{const dx=puck.x-p.x,dy=puck.y-p.y,d=Math.hypot(dx,dy);if(d<25){puck.vx=dx/d*5;puck.vy=dy/d*5}});if(puck.y<10){me++;puck={x:W/2,y:H/2,vx:2,vy:2};gsend('score',{me,opS})}if(puck.y>H-10){opS++;puck={x:W/2,y:H/2,vx:2,vy:-2};gsend('score',{me,opS})}gsend('state',{my,op,puck})}draw();raf=requestAnimationFrame(loop)}function move(e){const r=cv.getBoundingClientRect();my.x=Math.max(16,Math.min(W-16,(e.touches?e.touches[0].clientX:e.clientX)-r.left));my.y=Math.max(H/2+20,Math.min(H-16,(e.touches?e.touches[0].clientY:e.clientY)-r.top));gsend('paddle',my)}cv.addEventListener('touchmove',e=>{e.preventDefault();move(e)},{passive:false});cv.addEventListener('mousedown',move);setScore(0,0);currentCleanup=()=>cancelAnimationFrame(raf);this._set=s=>{my=s.my;op=s.op;puck=s.puck};this._score=s=>{me=s.me;opS=s.opS;setScore(me,opS);if(me>=5&&!done){done=true;finishMatch('win',me+'–'+opS)}if(opS>=5&&!done){done=true;finishMatch('lose',me+'–'+opS)}};this._pad=p=>{if(host)op=p};loop()},begin(){},onMsg(d){if(d.act==='state')this._set(d.data);if(d.act==='score')this._score(d.data);if(d.act==='paddle')this._pad(d.data)}};
-
-/* ---- TANK DUEL ---- */
-GAME_IMPL.tank={init(st){let terrain=[],myHP=100,opHP=100,turn=isHost,done=false;for(let i=0;i<36;i++)terrain.push(200+Math.random()*40);st.innerHTML=`<canvas id="tkC" width="360" height="280" class="w-full rounded-xl" style="background:#1D1A17"></canvas><div class="grid grid-cols-2 gap-2 mt-2"><label class="text-xs font-bold">Angle <span id="tkA">45°</span><input id="tkAng" type="range" min="0" max="90" value="45" class="w-full accent-[#FF5A3C]"></label><label class="text-xs font-bold">Power <span id="tkP">50</span><input id="tkPow" type="range" min="20" max="100" value="50" class="w-full accent-[#FF5A3C]"></label></div><button id="tkFire" class="btn btn-p w-full py-3 mt-2">💥 Fire!</button><p id="tkInfo" class="text-center text-xs font-bold mt-2" style="color:var(--mut)"></p>`;const cv=$('tkC'),ctx=cv.getContext('2d');function draw(boom){ctx.clearRect(0,0,360,280);ctx.fillStyle='#4ADE80';ctx.beginPath();ctx.moveTo(0,280);terrain.forEach((h,i)=>ctx.lineTo(i*10,h));ctx.lineTo(360,280);ctx.fill();ctx.font='26px serif';ctx.fillText('🛡️',30,terrain[3]-8);ctx.fillText('🛡️',320,terrain[32]-8);ctx.fillStyle='#FFF7ED';ctx.font='bold 12px Inter';ctx.fillText('You '+myHP,10,16);ctx.fillText('Opp '+opHP,300,16);if(boom){ctx.fillStyle='#FFB020';ctx.beginPath();ctx.arc(boom.x,boom.y,16,0,7);ctx.fill()}}function fire(){if(done||!turn)return;const ang=+$('tkAng').value,pow=+$('tkPow').value;const rad=ang*Math.PI/180;let x=45,y=terrain[4]-14,vx=Math.cos(rad)*pow/9,vy=-Math.sin(rad)*pow/9;const iv=setInterval(()=>{vy+=.3;x+=vx;y+=vy;draw({x,y});const ti=Math.floor(x/10);if(ti>=0&&ti<36&&y>=terrain[ti]){clearInterval(iv);const dist=Math.abs(x-330);const dmg=dist<30?30:dist<60?15:0;if(dmg>0)terrain[ti]-=8;gsend('shot',{dmg});resolve(dmg)}if(x>360||y>280){clearInterval(iv);gsend('shot',{dmg:0});resolve(0)}},30);function resolve(dmg){if(dmg>0){opHP=Math.max(0,opHP-dmg);sfx('hit')}turn=false;draw();upd();if(opHP<=0&&!done){done=true;finishMatch('win','Tank destroyed')}else if(myHP<=0&&!done){done=true;finishMatch('lose','Tank destroyed')}}}$('tkFire').onclick=fire;function upd(){$('tkInfo').textContent=turn?'Your turn — aim & fire!':'Opponent aiming…'}window.TNK={shot(d){if(d.dmg>0){myHP=Math.max(0,myHP-d.dmg);sfx('hit')}turn=true;draw();upd();if(myHP<=0&&!done){done=true;finishMatch('lose','Tank destroyed')}else if(opHP<=0&&!done){done=true;finishMatch('win','Tank destroyed')}}};draw();upd();currentCleanup=()=>{delete window.TNK}},begin(){},onMsg(d){if(d.act==='shot')window.TNK.shot(d.data)}};
-
-/* ---- BATTLESHIP ---- */
-GAME_IMPL.battleship={init(st){let myShips=[],myShots=Array(100).fill(''),opShots=Array(100).fill(''),placed=false,turn=isHost,done=false;const SHIPS=[5,4,3,3,2];st.innerHTML=`<p class="text-sm font-bold text-center mb-2" id="bsT">Place your fleet — tap to place horizontally</p><div class="grid grid-cols-2 gap-3"><div><div class="text-[11px] font-bold text-center mb-1" style="color:var(--mut)">YOUR FLEET</div><div id="bsMe" class="grid grid-cols-10 gap-[2px]"></div></div><div><div class="text-[11px] font-bold text-center mb-1" style="color:var(--mut)">ENEMY WATERS</div><div id="bsOp" class="grid grid-cols-10 gap-[2px]"></div></div></div><button id="bsReady" class="btn btn-p w-full py-3 mt-3">✅ Fleet ready</button>`;const ME=$('bsMe'),OP=$('bsOp'),T=$('bsT');function autoPlace(){myShips=[];let cells=new Set();SHIPS.forEach(len=>{let ok=false;while(!ok){const r=Math.floor(Math.random()*10),c=Math.floor(Math.random()*(11-len));const cells2=[];for(let i=0;i<len;i++)cells2.push(r*10+c+i);if(cells2.every(x=>!cells.has(x))){cells2.forEach(x=>cells.add(x));myShips.push(cells2);ok=true}}})}
-function render(){ME.innerHTML=myShips.flat().map(()=>'<div class="aspect-square rounded-sm" style="background:var(--acc)"></div>').join('')+Array.from({length:100-myShips.flat().length},()=>'<div class="aspect-square rounded-sm" style="background:var(--card2)"></div>').join('');OP.innerHTML=opShots.map((s,i)=>`<button class="aspect-square rounded-sm text-[9px]" style="background:${s==='H'?'#F87171':s==='M'?'#2DD4BF':'var(--card2)'}" onclick="BS.fire(${i})">${s==='H'?'💥':s==='M'?'~':''}</button>`).join('');T.textContent=!placed?'Place your fleet…':(turn?'Your turn — fire!':'Opponent is firing…')}
-window.BS={fire(i){if(!placed||!turn||done||opShots[i])return;opShots[i]='…';gsend('fire',{i});render()},res(d){opShots[d.i]=d.hit?'H':'M';turn=false;render();if(d.hit)sfx('hit')},incoming(d){const hit=myShips.flat().includes(d.i);if(hit)myShots[d.i]='H';gsend('res',{i:d.i,hit});turn=true;render();if(hit)sfx('hit')},ready(){placed=true;$('bsReady').style.display='none';render()}};$('bsReady').onclick=()=>{autoPlace();gsend('ready',{});window.BS.ready();toast('Fleet placed — good luck!')};autoPlace();render();currentCleanup=()=>{delete window.BS}},begin(){},onMsg(d){if(d.act==='fire')window.BS.incoming(d.data);if(d.act==='res')window.BS.res(d.data);if(d.act==='ready')window.BS.ready()}};
-
-/* ---- DOTS & BOXES ---- */
-GAME_IMPL.dots={init(st){let N=4,h=Array(N*(N+1)).fill(0),v=Array((N+1)*N).fill(0),owner=Array(N*N).fill(''),turn=isHost,done=false,meS=0,opS=0;const myM=isHost?'M':'O';st.innerHTML=`<div id="dbB" class="mx-auto" style="max-width:320px"></div><p id="dbT" class="text-center text-sm font-bold mt-3"></p>`;const B=$('dbB'),T=$('dbT');function boxDone(r,c){return h[r*(N+1)+c]&&h[(r+1)*(N+1)+c]&&v[r*(N+1)+c]&&v[r*(N+1)+c+1]}function checkBoxes(){let changed=false;for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(!owner[r*N+c]&&boxDone(r,c)){owner[r*N+c]=turn?myM:(myM==='M'?'O':'M');changed=true}}meS=owner.filter(o=>o===myM).length;opS=owner.filter(o=>o&&o!==myM).length;setScore(meS,opS);return changed}function render(){let html='<div class="grid" style="grid-template-columns:repeat('+(N*2+1)+',1fr);gap:2px">';for(let r=0;r<N*2+1;r++)for(let c=0;c<N*2+1;c++){if(r%2===0&&c%2===0)html+='<div class="aspect-square grid place-items-center"><div class="w-2 h-2 rounded-full" style="background:var(--mut)"></div></div>';else if(r%2===0){const idx=(r/2)*(N+1)+c/2;html+=`<button class="h-3 rounded" style="background:${h[idx]?'var(--acc)':'var(--card2)'}" onclick="DB.h(${idx})"></button>`}else if(c%2===0){const idx=(r/2)*(N+1)+c/2;html+=`<button class="w-3 rounded" style="background:${v[idx]?'var(--acc)':'var(--card2)'}" onclick="DB.v(${idx})"></button>`}else{const o=owner[(r-1)/2*N+(c-1)/2];html+=`<div class="aspect-square grid place-items-center font-bold" style="color:${o===myM?'var(--acc)':'var(--teal)'}">${o||''}</div>`}}html+='</div>';B.innerHTML=html;T.textContent=done?'Game over':(turn?'Your turn':'Opponent\'s turn…')}window.DB={h(i){if(done||!turn||h[i])return;h[i]=1;gsend('move',{h,v});after()},v(i){if(done||!turn||v[i])return;v[i]=1;gsend('move',{h,v});after()},apply(d){h=d.h;v=d.v;after()},after(){const got=checkBoxes();render();if(meS+opS===N*N){done=true;render();finishMatch(meS>opS?'win':meS<opS?'lose':'draw',meS+'–'+opS)}else if(!got){turn=!turn;render()}}};render();currentCleanup=()=>{delete window.DB}},begin(){},onMsg(d){if(d.act==='move')window.DB.apply(d.data)}};
-
-/* ---- MEMORY PAIRS ---- */
-GAME_IMPL.memory={init(st){let deck=[],flipped=[],matched=0,matchedIdx=[],turn=isHost,done=false,meS=0,opS=0,moves=0;const EMO=['🍎','🚗','🎸','🌈','🐱','⚽','🍕','🚀'];st.innerHTML=`<div id="mmB" class="grid grid-cols-4 gap-2 max-w-[320px] mx-auto"></div><p id="mmT" class="text-center text-sm font-bold mt-3"></p>`;function build(){deck=[...EMO,...EMO].sort(()=>Math.random()-.5);flipped=[];matched=0;matchedIdx=[];meS=0;opS=0;moves=0;turn=isHost;render()}function render(){$('mmB').innerHTML=deck.map((e,i)=>{const isF=flipped.includes(i)||matchedIdx.includes(i);return `<button class="aspect-square rounded-2xl text-3xl grid place-items-center" style="background:${isF?'var(--acc2)':'var(--card2)'}" onclick="MM.flip(${i})">${isF?e:'🂠'}</button>`}).join('');$('mmT').textContent=done?'Game over':(turn?'Your turn — flip two cards':'Opponent\'s turn…')+` · You ${meS} — ${opS} Opp · Moves ${moves}`;setScore(meS,opS)}window.MM={flip(i){if(done||!turn||flipped.includes(i)||matchedIdx.includes(i)||flipped.length>=2)return;flipped.push(i);gsend('flip',{i,flipped,deck});render();if(flipped.length===2)setTimeout(()=>this.resolve(),700)},resolve(){moves++;if(deck[flipped[0]]===deck[flipped[1]]){matched++;matchedIdx.push(...flipped);if(turn)meS++;else opS++;flipped=[];render();if(matched===8){done=true;render();finishMatch(meS>opS?'win':meS<opS?'lose':'draw',meS+'–'+opS)}else{gsend('state',{deck,flipped,matched,matchedIdx,meS,opS,moves,turn})}}else{flipped=[];turn=false;render();gsend('state',{deck,flipped,matched,matchedIdx,meS,opS,moves,turn})}},apply(d){deck=d.deck;flipped=d.flipped;matched=d.matched;matchedIdx=d.matchedIdx||[];meS=d.meS;opS=d.opS;moves=d.moves;turn=d.turn;render()}};build();if(isHost)gsend('deck',{deck});currentCleanup=()=>{delete window.MM}},begin(){},onMsg(d){if(d.act==='deck'){deck=d.data.deck;render()}if(d.act==='flip'){flipped=d.data.flipped;deck=d.data.deck;render();if(flipped.length===2)setTimeout(()=>window.MM.resolve(),700)}if(d.act==='state')window.MM.apply(d.data)}};
-
-/* ---- DRAW & GUESS ---- */
-const WORDS=['cat','pizza','rocket','guitar','elephant','rainbow','castle','banana','volcano','penguin','tiger','umbrella','camera','bicycle','octopus','cactus'];
-GAME_IMPL.draw={init(st){let word='',drawer=isHost,guessed=false,time=60,timer=null,myScore=0,opScore=0;st.innerHTML=`<div class="flex items-center justify-between mb-2"><span class="chip" style="background:var(--card2)" id="drRole"></span><span class="chip" style="background:var(--card2)" id="drTime">60s</span></div><canvas id="drC" width="340" height="300" class="w-full rounded-xl border" style="background:#FFF7ED;border-color:var(--line)"></canvas><div id="drTools" class="flex items-center gap-2 mt-2 flex-wrap"></div><div id="drGuess" class="flex gap-2 mt-2"><input id="drIn" placeholder="Your guess…" class="flex-1 rounded-xl px-3 py-2.5 text-sm border" style="background:var(--bg);border-color:var(--line);color:var(--ink)"><button onclick="DR.guess()" class="btn btn-p px-4 text-sm">Guess</button></div><p id="drMsg" class="text-center text-sm font-bold mt-2" style="color:var(--acc2)"></p>`;const cv=$('drC'),ctx=cv.getContext('2d');ctx.fillStyle='#FFF7ED';ctx.fillRect(0,0,340,300);let drawing=false,last=null,color='#1C1917',size=4;function role(){$('drRole').textContent=drawer?'✏️ You draw':'👀 You guess';$('drTools').style.display=drawer?'flex':'none';$('drGuess').style.display=drawer?'none':'flex';$('drMsg').textContent=drawer?('Draw: '+word.toUpperCase()):'Guess the word!'}function tools(){$('drTools').innerHTML=['#1C1917','#FF5A3C','#FFB020','#2DD4BF','#60A5FA','#A78BFA'].map(c=>`<button class="w-8 h-8 rounded-full" style="background:${c}" onclick="DR.color('${c}')"></button>`).join('')+`<button class="btn btn-s px-3 py-1.5 text-xs" onclick="DR.size(2)">Thin</button><button class="btn btn-s px-3 py-1.5 text-xs" onclick="DR.size(6)">Thick</button><button class="btn btn-s px-3 py-1.5 text-xs" onclick="DR.clear()">🧹 Clear</button>`}function pos(e){const r=cv.getBoundingClientRect();return{x:((e.touches?e.touches[0].clientX:e.clientX)-r.left)*(340/r.width),y:((e.touches?e.touches[0].clientY:e.clientY)-r.top)*(300/r.height)}}cv.addEventListener('touchstart',e=>{if(!drawer)return;e.preventDefault();drawing=true;last=pos(e)},{passive:false});cv.addEventListener('touchmove',e=>{if(!drawing||!drawer)return;e.preventDefault();const p=pos(e);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();gsend('stroke',{x1:last.x,y1:last.y,x2:p.x,y2:p.y,c:color,s:size});last=p},{passive:false});cv.addEventListener('touchend',()=>drawing=false);window.DR={color(c){color=c},size(s){size=s},clear(){ctx.fillStyle='#FFF7ED';ctx.fillRect(0,0,340,300);gsend('clear',{})},guess(){const v=$('drIn').value.trim().toLowerCase();if(!v)return;$('drIn').value='';if(v===word&&!guessed){guessed=true;myScore+=100;setScore(myScore,opScore);gsend('correct',{});$('drMsg').textContent='🎉 Correct! +100';sfx('win');finishMatch('win','Guessed!')}else{$('drMsg').textContent='❌ Not quite — try again!'}},stroke(d){ctx.strokeStyle=d.c;ctx.lineWidth=d.s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);ctx.stroke()},clearR(){ctx.fillStyle='#FFF7ED';ctx.fillRect(0,0,340,300)},correct(){opScore+=100;setScore(myScore,opScore);$('drMsg').textContent='🎉 Opponent guessed it!';finishMatch('lose','Opponent guessed')}};tools();word=WORDS[Math.floor(Math.random()*WORDS.length)];if(isHost)gsend('word',{word});role();timer=setInterval(()=>{time--;$('drTime').textContent=time+'s';if(time<=0){clearInterval(timer);$('drMsg').textContent='⏰ Time up! Word was: '+word.toUpperCase();finishMatch('draw','Time up')}},1000);currentCleanup=()=>{clearInterval(timer);delete window.DR}},begin(){},onMsg(d){if(d.act==='word'){word=d.data.word;role()}if(d.act==='stroke')window.DR.stroke(d.data);if(d.act==='clear')window.DR.clearR();if(d.act==='correct')window.DR.correct()}};
-
-/* ============ INIT ============ */
-document.addEventListener('DOMContentLoaded',()=>{syncProfileUI();loadSettingsUI();renderGames();renderQuick();renderStats();const u=new URLSearchParams(location.search);const r=u.get('room');if(r){toast('Invite found: '+r.toUpperCase()+' — tap Connect');setTimeout(()=>openConnect(),800);$('codeIn')&&($('codeIn').value=r.toUpperCase())}document.addEventListener('visibilitychange',()=>{if(!document.hidden&&conn&&!conn.open&&connState!=='left'){setConnState('reconnecting');scheduleReconnect()}});$('chatInput').addEventListener('input',()=>{if(conn&&conn.open)send({t:'typing',on:true});clearTimeout(window._tt);window._tt=setTimeout(()=>send({t:'typing',on:false}),1500)});addChat('sys','Welcome to Duo Arcade 2! Create a room or enter a code to play together. 💬')});
-</script>
+    // ---------- Boot ----------
+    function boot() {
+      applySettings(); render();
+      const match = location.hash.match(/^#room=([A-Za-z2-9]{6})$/);
+      if (match) showJoinModal(match[1]);
+      if ('serviceWorker' in navigator) { /* Intentionally none: GitHub Pages–safe, no stale application caches. */ }
+      console.info(`Duo Arcade 2 ${appVersion} ready`);
+    }
+    boot();
+  })();
+  </script>
 </body>
 </html>
